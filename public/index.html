@@ -566,6 +566,21 @@
     </div>
   </div>
 
+  <div id="tripAccessGate" class="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="tripAccessForm" class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Join this trip</h2>
+        <p class="text-sm text-slate-500 mt-1">Enter the mobile number invited by the trip admin to view and add trip records.</p>
+      </div>
+      <label class="block text-xs font-semibold text-slate-600">
+        Mobile number
+        <input id="tripAccessPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Enter your invited mobile number" class="mt-1 w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg" />
+      </label>
+      <p id="tripAccessError" class="hidden text-sm text-rose-600" role="alert"></p>
+      <button id="tripAccessSubmit" type="submit" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-xl">Continue</button>
+    </form>
+  </div>
+
   <!-- MODAL 1: ADD / EDIT EXPENSE -->
   <div id="expenseModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col animate-fade-up">
@@ -1227,6 +1242,8 @@
       const ACTIVE_PHONE_KEY = 'tripsplit_active_phone_v1';
       let activeActorPhone = loadInitialActorPhone();
       let activeActorName = loadActiveActorName();
+      let hasTripAccess = Boolean(activeActorPhone && state && Array.isArray(state.travelers) &&
+        state.travelers.some(t => normalizePhone(t.phone) === activeActorPhone));
 
       function normalizePhone(phone) {
         return String(phone || '').replace(/[^\d]/g, '').slice(-10);
@@ -1234,16 +1251,10 @@
 
       function loadInitialActorPhone() {
         try {
-          const params = new URLSearchParams(window.location.search);
-          const fromUrl = normalizePhone(params.get('phone'));
-          if (fromUrl) {
-            try { localStorage.setItem(ACTIVE_PHONE_KEY, fromUrl); } catch (e) {}
-            return fromUrl;
-          }
           const saved = normalizePhone(localStorage.getItem(ACTIVE_PHONE_KEY));
           if (saved) return saved;
         } catch (e) {}
-        return (state && state.adminPhone) ? normalizePhone(state.adminPhone) : '';
+        return '';
       }
 
       function isSharedPoolEnabled() {
@@ -1251,8 +1262,8 @@
       }
 
       function isCurrentUserAdmin() {
-        if (!state || !state.adminPhone) return true;
-        return normalizePhone(activeActorPhone) === normalizePhone(state.adminPhone);
+        return Boolean(state && state.adminPhone && activeActorPhone &&
+          normalizePhone(activeActorPhone) === normalizePhone(state.adminPhone));
       }
 
       function isTravelerAdmin(t) {
@@ -1446,18 +1457,26 @@
       }
 
       async function pullFromCloud(silent = true) {
-        if (!canUseVercelApi() || !cloudRoomId) return false;
+        if (!canUseVercelApi() || !cloudRoomId || !activeActorPhone) return false;
         try {
-          const res = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}`, { cache: 'no-store' });
+          const res = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}`, {
+            cache: 'no-store',
+            headers: { 'x-actor-phone': activeActorPhone }
+          });
           if (res.status === 404) {
-            cloudSyncEnabled = true;
-            await pushToCloud();
-            return true;
+            return false;
+          }
+          if (res.status === 403) {
+            hasTripAccess = false;
+            document.getElementById('tripAccessGate').classList.remove('hidden');
+            if (!silent) showToast('This mobile number is not invited to this trip.', 'error');
+            return false;
           }
           if (!res.ok) return false;
           const json = await res.json();
           if (json && json.data && Array.isArray(json.data.travelers)) {
             cloudSyncEnabled = true;
+            hasTripAccess = true;
             if (json.updatedAt && json.updatedAt !== lastCloudUpdatedAt) {
               lastCloudUpdatedAt = json.updatedAt;
               state = json.data;
@@ -1491,6 +1510,12 @@
             }
             clearRoomPending(roomId);
             return true;
+          }
+          if (res.status === 403) {
+            clearRoomPending(roomId);
+            const error = await res.json().catch(() => ({}));
+            showToast(error.error || 'You are not allowed to update this trip.', 'error');
+            return false;
           }
         } catch (e) {}
         markRoomPending(roomId);
@@ -3247,6 +3272,74 @@
         syncActorFromPhone(phone);
         renderAll();
         showToast(`Signed in as ${match.name} (${isCurrentUserAdmin() ? 'Admin' : 'Member'})`);
+      });
+
+      document.getElementById('tripAccessForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const phone = normalizePhone(document.getElementById('tripAccessPhone').value);
+        const errorEl = document.getElementById('tripAccessError');
+        const submitBtn = document.getElementById('tripAccessSubmit');
+        errorEl.classList.add('hidden');
+        if (phone.length < 7) {
+          errorEl.textContent = 'Enter a valid mobile number.';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Checking...';
+        try {
+          let accessGranted = false;
+          if (canUseVercelApi()) {
+            try {
+              const res = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}`, {
+                cache: 'no-store',
+                headers: { 'x-actor-phone': phone }
+              });
+              if (res.status === 403) {
+                throw new Error('This mobile number is not invited to this trip. Ask the trip admin to invite you.');
+              }
+              if (res.status === 404) {
+                accessGranted = state.travelers.some(t => normalizePhone(t.phone) === phone);
+              } else if (res.ok) {
+                const json = await res.json();
+                if (json && json.data && Array.isArray(json.data.travelers)) {
+                  state = json.data;
+                  tripsStore[activeTripKey] = state;
+                  lastCloudUpdatedAt = json.updatedAt || null;
+                  accessGranted = true;
+                }
+              } else {
+                const json = await res.json().catch(() => ({}));
+                throw new Error(json.error || 'Could not verify access to this trip.');
+              }
+            } catch (err) {
+              if (err.message.includes('not invited') || err.message.includes('Could not verify') ||
+                err.message.includes('Database') || err.message.includes('configured')) {
+                throw err;
+              }
+              accessGranted = state.travelers.some(t => normalizePhone(t.phone) === phone);
+            }
+          } else {
+            accessGranted = state.travelers.some(t => normalizePhone(t.phone) === phone);
+          }
+
+          if (!accessGranted) {
+            throw new Error('This mobile number is not invited to this trip. Ask the trip admin to invite you.');
+          }
+          syncActorFromPhone(phone);
+          hasTripAccess = true;
+          document.getElementById('tripAccessGate').classList.add('hidden');
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderAll();
+          if (canUseVercelApi()) pullFromCloud(true);
+        } catch (err) {
+          errorEl.textContent = err.message || 'Could not verify access to this trip.';
+          errorEl.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Continue';
+        }
       });
 
       // Admin-only Shared Pool Toggle
