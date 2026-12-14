@@ -8,6 +8,42 @@ function normalizePhone(phone) {
   return String(phone || '').replace(/[^\d+]/g, '').slice(-10);
 }
 
+function sameJson(left, right) {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function isAppendOnly(previous, next) {
+  const before = Array.isArray(previous) ? previous : [];
+  if (!Array.isArray(next) || next.length < before.length) return false;
+  const remaining = new Map();
+  for (const item of next) {
+    const key = JSON.stringify(item);
+    remaining.set(key, (remaining.get(key) || 0) + 1);
+  }
+  for (const item of before) {
+    const key = JSON.stringify(item);
+    const count = remaining.get(key) || 0;
+    if (count === 0) return false;
+    if (count === 1) remaining.delete(key);
+    else remaining.set(key, count - 1);
+  }
+  return true;
+}
+
+function isMemberUpdateAllowed(previous, next) {
+  const appendOnlyFields = ['expenses', 'poolDeposits', 'settlements', 'activityLog'];
+  const keys = new Set([...Object.keys(previous), ...Object.keys(next)]);
+
+  for (const key of keys) {
+    if (appendOnlyFields.includes(key)) {
+      if (!isAppendOnly(previous[key], next[key])) return false;
+    } else if (!sameJson(previous[key], next[key])) {
+      return false;
+    }
+  }
+  return true;
+}
+
 async function ensureTable() {
   await sql`
     CREATE TABLE IF NOT EXISTS trips (
@@ -47,9 +83,15 @@ export default async function handler(req, res) {
       if (rows.length === 0) {
         return res.status(404).json({ error: 'Trip not found' });
       }
+      const data = rows[0].data || {};
+      const invited = (Array.isArray(data.travelers) ? data.travelers : [])
+        .some(traveler => normalizePhone(traveler.phone) === actorPhone);
+      if (!actorPhone || !invited) {
+        return res.status(403).json({ error: 'This mobile number is not invited to this trip.' });
+      }
       return res.status(200).json({
         tripId: rows[0].trip_id,
-        data: rows[0].data,
+        data,
         updatedAt: rows[0].updated_at
       });
     }
@@ -67,28 +109,42 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Missing trip data payload' });
       }
 
-      // Enforce Admin-Only Delete Protection against existing stored trip
       const existingRes = await sql`
         SELECT data FROM trips WHERE trip_id = ${cleanId} LIMIT 1;
       `;
-      if (existingRes.rows.length > 0) {
-        const prev = existingRes.rows[0].data || {};
-        const next = body.data;
-        const adminPhone = normalizePhone(prev.adminPhone);
-        const isAdmin = !adminPhone || (actorPhone && actorPhone === adminPhone);
+      const next = body.data;
+      if (!actorPhone) {
+        return res.status(403).json({ error: 'Enter an invited mobile number to update this trip.' });
+      }
 
-        const deletedExpense = Array.isArray(prev.expenses) && Array.isArray(next.expenses) && next.expenses.length < prev.expenses.length;
-        const deletedPool = Array.isArray(prev.poolDeposits) && Array.isArray(next.poolDeposits) && next.poolDeposits.length < prev.poolDeposits.length;
-        const deletedSettle = Array.isArray(prev.settlements) && Array.isArray(next.settlements) && next.settlements.length < prev.settlements.length;
-        const deletedTraveler = Array.isArray(prev.travelers) && Array.isArray(next.travelers) && next.travelers.length < prev.travelers.length;
+      if (existingRes.rows.length === 0) {
+        const isInitialAdmin = normalizePhone(next.adminPhone) === actorPhone &&
+          (Array.isArray(next.travelers) ? next.travelers : [])
+            .some(traveler => normalizePhone(traveler.phone) === actorPhone);
+        if (!isInitialAdmin) {
+          return res.status(403).json({ error: 'Only the trip admin can create this trip.' });
+        }
+      } else {
+        const previous = existingRes.rows[0].data || {};
+        const adminPhone = normalizePhone(previous.adminPhone);
+        const isAdmin = Boolean(adminPhone && actorPhone === adminPhone);
+        const isInvited = (Array.isArray(previous.travelers) ? previous.travelers : [])
+          .some(traveler => normalizePhone(traveler.phone) === actorPhone);
 
-        const toggledSharedPool = Boolean(next.sharedPoolEnabled ?? true) !== Boolean(prev.sharedPoolEnabled ?? true);
-
-        if (!isAdmin && (deletedExpense || deletedPool || deletedSettle || deletedTraveler || toggledSharedPool)) {
+        if (!isAdmin && !isInvited) {
+          return res.status(403).json({ error: 'This mobile number is not invited to this trip.' });
+        }
+        if (!adminPhone) {
+          return res.status(403).json({ error: 'This trip has no configured admin.' });
+        }
+        const adminStillInvited = (Array.isArray(next.travelers) ? next.travelers : [])
+          .some(traveler => normalizePhone(traveler.phone) === adminPhone);
+        if (normalizePhone(next.adminPhone) !== adminPhone || !adminStillInvited) {
+          return res.status(403).json({ error: 'The trip admin identity cannot be changed or removed.' });
+        }
+        if (!isAdmin && !isMemberUpdateAllowed(previous, next)) {
           return res.status(403).json({
-            error: toggledSharedPool
-              ? 'Only the trip admin can enable or disable the Shared Pool.'
-              : 'Only the trip admin can delete expenses, settlements, pool deposits, or travelers.'
+            error: 'Only the trip admin can edit or delete existing records or trip settings.'
           });
         }
       }
@@ -114,7 +170,7 @@ export default async function handler(req, res) {
       `;
       if (existingRes.rows.length > 0) {
         const adminPhone = normalizePhone((existingRes.rows[0].data || {}).adminPhone);
-        if (adminPhone && actorPhone !== adminPhone) {
+        if (!adminPhone || !actorPhone || actorPhone !== adminPhone) {
           return res.status(403).json({ error: 'Only the trip admin can delete or reset this trip.' });
         }
       }
