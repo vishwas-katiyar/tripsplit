@@ -1,47 +1,8 @@
 import { sql } from '@vercel/postgres';
+import { ensureAuthTables, getTripSession, normalizePhone } from '../_lib/tripAuth.js';
 
 if (!process.env.POSTGRES_URL && process.env.DATABASE_URL) {
   process.env.POSTGRES_URL = process.env.DATABASE_URL;
-}
-
-function normalizePhone(phone) {
-  return String(phone || '').replace(/[^\d+]/g, '').slice(-10);
-}
-
-function sameJson(left, right) {
-  return JSON.stringify(left) === JSON.stringify(right);
-}
-
-function isAppendOnly(previous, next) {
-  const before = Array.isArray(previous) ? previous : [];
-  if (!Array.isArray(next) || next.length < before.length) return false;
-  const remaining = new Map();
-  for (const item of next) {
-    const key = JSON.stringify(item);
-    remaining.set(key, (remaining.get(key) || 0) + 1);
-  }
-  for (const item of before) {
-    const key = JSON.stringify(item);
-    const count = remaining.get(key) || 0;
-    if (count === 0) return false;
-    if (count === 1) remaining.delete(key);
-    else remaining.set(key, count - 1);
-  }
-  return true;
-}
-
-function isMemberUpdateAllowed(previous, next) {
-  const appendOnlyFields = ['expenses', 'poolDeposits', 'settlements', 'activityLog'];
-  const keys = new Set([...Object.keys(previous), ...Object.keys(next)]);
-
-  for (const key of keys) {
-    if (appendOnlyFields.includes(key)) {
-      if (!isAppendOnly(previous[key], next[key])) return false;
-    } else if (!sameJson(previous[key], next[key])) {
-      return false;
-    }
-  }
-  return true;
 }
 
 async function ensureTable() {
@@ -68,10 +29,12 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid tripId' });
   }
 
-  const actorPhone = normalizePhone(req.headers['x-actor-phone']);
+  const initialActorPhone = normalizePhone(req.headers['x-actor-phone']);
 
   try {
     await ensureTable();
+    await ensureAuthTables();
+    const session = await getTripSession(req.headers['x-actor-session'], cleanId);
 
     if (req.method === 'GET') {
       const { rows } = await sql`
@@ -83,10 +46,13 @@ export default async function handler(req, res) {
       if (rows.length === 0) {
         return res.status(404).json({ error: 'Trip not found' });
       }
+      if (!session) {
+        return res.status(401).json({ error: 'Sign in with your PIN to view this trip.' });
+      }
       const data = rows[0].data || {};
       const invited = (Array.isArray(data.travelers) ? data.travelers : [])
-        .some(traveler => normalizePhone(traveler.phone) === actorPhone);
-      if (!actorPhone || !invited) {
+        .some(traveler => normalizePhone(traveler.phone) === session.phone);
+      if (!invited) {
         return res.status(403).json({ error: 'This mobile number is not invited to this trip.' });
       }
       return res.status(200).json({
@@ -113,23 +79,24 @@ export default async function handler(req, res) {
         SELECT data FROM trips WHERE trip_id = ${cleanId} LIMIT 1;
       `;
       const next = body.data;
-      if (!actorPhone) {
-        return res.status(403).json({ error: 'Enter an invited mobile number to update this trip.' });
-      }
 
       if (existingRes.rows.length === 0) {
-        const isInitialAdmin = normalizePhone(next.adminPhone) === actorPhone &&
+        const isInitialAdmin = initialActorPhone &&
+          normalizePhone(next.adminPhone) === initialActorPhone &&
           (Array.isArray(next.travelers) ? next.travelers : [])
-            .some(traveler => normalizePhone(traveler.phone) === actorPhone);
+            .some(traveler => normalizePhone(traveler.phone) === initialActorPhone);
         if (!isInitialAdmin) {
           return res.status(403).json({ error: 'Only the trip admin can create this trip.' });
         }
       } else {
+        if (!session) {
+          return res.status(401).json({ error: 'Sign in with your PIN to make changes.' });
+        }
         const previous = existingRes.rows[0].data || {};
         const adminPhone = normalizePhone(previous.adminPhone);
-        const isAdmin = Boolean(adminPhone && actorPhone === adminPhone);
+        const isAdmin = Boolean(adminPhone && session.phone === adminPhone);
         const isInvited = (Array.isArray(previous.travelers) ? previous.travelers : [])
-          .some(traveler => normalizePhone(traveler.phone) === actorPhone);
+          .some(traveler => normalizePhone(traveler.phone) === session.phone);
 
         if (!isAdmin && !isInvited) {
           return res.status(403).json({ error: 'This mobile number is not invited to this trip.' });
@@ -142,9 +109,9 @@ export default async function handler(req, res) {
         if (normalizePhone(next.adminPhone) !== adminPhone || !adminStillInvited) {
           return res.status(403).json({ error: 'The trip admin identity cannot be changed or removed.' });
         }
-        if (!isAdmin && !isMemberUpdateAllowed(previous, next)) {
+        if (!isAdmin) {
           return res.status(403).json({
-            error: 'Only the trip admin can edit or delete existing records or trip settings.'
+            error: 'Members have view-only access. Only the trip admin can make changes.'
           });
         }
       }
@@ -170,7 +137,7 @@ export default async function handler(req, res) {
       `;
       if (existingRes.rows.length > 0) {
         const adminPhone = normalizePhone((existingRes.rows[0].data || {}).adminPhone);
-        if (!adminPhone || !actorPhone || actorPhone !== adminPhone) {
+        if (!adminPhone || !session || session.phone !== adminPhone) {
           return res.status(403).json({ error: 'Only the trip admin can delete or reset this trip.' });
         }
       }

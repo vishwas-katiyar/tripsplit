@@ -5,9 +5,15 @@ A mobile-first Group Trip Expense Tracker & Splitter designed for **Vercel** + *
 ## Project Structure
 - `public/index.html` — Self-contained mobile-first frontend (Tailwind CSS, Chart.js, Lucide icons)
 - `api/trips/[tripId].js` — Serverless API endpoint (`GET`, `PUT`, `DELETE`) reading/writing trip state as JSONB in Vercel Postgres
+- `api/trips/[tripId]/auth.js` — Invited-phone PIN setup, sign-in, and admin PIN reset
 - `api/health.js` — Database health check & automatic `trips` table initialization
 - `schema.sql` — Postgres table schema (`trips`)
 - `vercel.json` — Routing configuration
+
+## Trip Access and Roles
+Enter a mobile number on the trip invite list. On first sign-in, create a six-digit PIN; future sign-ins require that PIN. PINs are stored as salted hashes, and cloud sessions expire after 30 days. Only the trip admin can change trip data, settings, invitations, or reset traveler PINs; other invited travelers have view-only access.
+
+PIN setup checks that the number is invited but does not verify ownership with SMS. Share invite details only with the intended traveler. In local-only mode, PIN hashes and sessions are stored in the browser and do not provide the same protection as cloud authentication.
 
 ## Deploy to Vercel in 4 Steps
 1. **Push or Upload**: Upload this folder to a GitHub repository (or run `npx vercel` inside this folder).

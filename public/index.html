@@ -128,6 +128,9 @@
     .bottom-edge-scrim {
       background: linear-gradient(to top, rgba(250, 250, 250, 0.92) 0%, rgba(250, 250, 250, 0.55) 45%, rgba(250, 250, 250, 0) 100%);
     }
+    #tripAccessGate {
+      background-color: #020617;
+    }
     html.dark .bottom-edge-scrim {
       background: linear-gradient(to top, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.55) 45%, rgba(9, 9, 11, 0) 100%);
     }
@@ -135,34 +138,35 @@
 </head>
 <body class="tabular-nums text-slate-900 antialiased pb-28 selection:bg-indigo-100 selection:text-indigo-900">
 
-  <!-- Professional Minimal Header -->
-  <header class="app-header sticky top-0 z-30 bg-[#F6F7F9]/90 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
-          <i data-lucide="compass" class="w-4 h-4"></i>
+  <header class="app-header sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="plane" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 id="headerTripName" class="hidden">Rann of Kutch with Dholavira</h1>
-          <select id="tripSwitcherSelect" aria-label="Switch Trip" class="max-w-[210px] sm:max-w-xs text-sm sm:text-[15px] font-semibold text-slate-900 bg-transparent rounded-md py-0.5 -ml-0.5 focus:outline-none truncate cursor-pointer"></select>
-          <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <span id="headerTravelerCount">5 travelers</span>
-            <span>·</span>
-            <span id="headerRoleBadge" class="font-semibold text-slate-700">Admin</span>
-            <span>·</span>
-            <span id="syncBadge" class="inline-flex items-center gap-1 text-slate-500 font-medium">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="hidden sm:block text-[10px] font-extrabold tracking-[0.18em] text-indigo-600 uppercase shrink-0">TripSplit</span>
+            <span class="hidden sm:block text-slate-300">/</span>
+            <h1 id="headerTripName" class="sr-only">TripSplit</h1>
+            <select id="tripSwitcherSelect" aria-label="Switch Trip" class="max-w-[210px] sm:max-w-sm text-sm sm:text-base font-bold text-slate-900 bg-transparent rounded-lg py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 truncate cursor-pointer"></select>
+          </div>
+          <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1"><i data-lucide="users" class="w-3 h-3"></i><span id="headerTravelerCount">5 travelers</span></span>
+            <span id="headerRoleBadge" class="inline-flex items-center rounded-full px-2 py-0.5 font-bold bg-slate-100 text-slate-600">Member</span>
+            <span id="syncBadge" class="inline-flex items-center gap-1.5 font-semibold text-slate-500">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              Saved Locally
+              Saved locally
             </span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="themeToggleBtn" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode" class="inline-flex items-center justify-center w-8 h-8 text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">
+        <button id="themeToggleBtn" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode" class="inline-flex items-center justify-center w-9 h-9 text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl transition">
           <i id="themeToggleIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
-        <button id="shareSyncBtn" type="button" title="Share & Export" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">
+        <button id="shareSyncBtn" type="button" title="Share & Export" class="inline-flex items-center justify-center gap-1.5 h-9 px-3 text-xs font-bold text-white bg-slate-900 hover:bg-slate-700 rounded-xl shadow-sm transition">
           <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Share</span>
         </button>
@@ -497,16 +501,18 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 class="text-base font-bold text-slate-900">Travelers & Mobile Onboarding</h2>
-              <p class="text-xs text-slate-500">Onboard travelers by mobile number. Only the trip Admin can delete records.</p>
+              <p class="text-xs text-slate-500">Trip admins manage invites and traveler details. Members can view this roster.</p>
             </div>
             <span id="settingsRolePill" class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-700 shrink-0">Admin</span>
           </div>
 
-          <!-- Sign in / Switch Identity by Mobile Number -->
-          <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
-            <span class="text-xs font-medium text-slate-600">Your Mobile:</span>
-            <input id="myPhoneLoginInput" type="tel" inputmode="tel" placeholder="Enter 10-digit mobile" class="flex-1 min-w-[130px] px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-md focus:outline-none" />
-            <button id="myPhoneLoginBtn" type="button" class="px-2.5 py-1 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-md transition">Verify</button>
+          <div id="settingsAccessNotice" class="hidden flex items-start gap-2 p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-800">
+            <i data-lucide="eye" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <span>View-only access. Ask the trip admin to update settings, manage invitations, or change budgets.</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
+            <span class="font-medium text-slate-500">Signed in as</span>
+            <span id="settingsActorLabel" class="font-semibold text-slate-800"></span>
           </div>
 
           <form id="addTravelerForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -566,16 +572,26 @@
     </div>
   </div>
 
-  <div id="tripAccessGate" class="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="tripAccessGate" class="hidden fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <form id="tripAccessForm" class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-4">
       <div>
-        <h2 class="text-lg font-bold text-slate-900">Join this trip</h2>
-        <p class="text-sm text-slate-500 mt-1">Enter the mobile number invited by the trip admin to view and add trip records.</p>
+        <h2 class="text-lg font-bold text-slate-900">Secure trip access</h2>
+        <p class="text-sm text-slate-500 mt-1">Enter your invited mobile number, then create a six-digit PIN or enter your existing PIN. Members have view-only access.</p>
       </div>
       <label class="block text-xs font-semibold text-slate-600">
         Mobile number
         <input id="tripAccessPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Enter your invited mobile number" class="mt-1 w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg" />
       </label>
+      <div id="tripAccessPinFields" class="hidden space-y-3">
+        <label id="tripAccessPinLabel" class="block text-xs font-semibold text-slate-600">
+          Six-digit PIN
+          <input id="tripAccessPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" pattern="[0-9]{6}" placeholder="Enter your PIN" class="mt-1 w-full px-3 py-2 text-sm tracking-[0.3em] bg-slate-50 border border-slate-200 rounded-lg" />
+        </label>
+        <label id="tripAccessPinConfirmWrap" class="hidden block text-xs font-semibold text-slate-600">
+          Confirm PIN
+          <input id="tripAccessPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" placeholder="Re-enter your PIN" class="mt-1 w-full px-3 py-2 text-sm tracking-[0.3em] bg-slate-50 border border-slate-200 rounded-lg" />
+        </label>
+      </div>
       <p id="tripAccessError" class="hidden text-sm text-rose-600" role="alert"></p>
       <button id="tripAccessSubmit" type="submit" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-xl">Continue</button>
     </form>
@@ -856,7 +872,7 @@
               <i data-lucide="file-json" class="w-4 h-4"></i>
               Export JSON
             </button>
-            <label class="cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl">
+            <label id="importBackupControl" class="cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl">
               <i data-lucide="upload" class="w-4 h-4"></i>
               Import JSON
               <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
@@ -865,7 +881,7 @@
         </div>
 
         <!-- Vercel Postgres Cloud Room Sync -->
-        <div class="space-y-2 border-t border-slate-100 pt-4">
+        <div id="cloudRoomEditControls" class="space-y-2 border-t border-slate-100 pt-4">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-bold text-slate-900">Live Cloud Room (Vercel Postgres)</h4>
             <span id="cloudStatusPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Local Mode</span>
@@ -1240,10 +1256,13 @@
       let activeTripKey = loadActiveTripKey();
       let state = tripsStore[activeTripKey];
       const ACTIVE_PHONE_KEY = 'tripsplit_active_phone_v1';
+      const SESSION_STORAGE_PREFIX = 'tripsplit_auth_session_v1:';
       let activeActorPhone = loadInitialActorPhone();
       let activeActorName = loadActiveActorName();
-      let hasTripAccess = Boolean(activeActorPhone && state && Array.isArray(state.travelers) &&
+      let activeSessionToken = loadTripSession(activeTripKey, activeActorPhone);
+      let hasTripAccess = Boolean(activeActorPhone && activeSessionToken && state && Array.isArray(state.travelers) &&
         state.travelers.some(t => normalizePhone(t.phone) === activeActorPhone));
+      let pendingPinMode = null;
 
       function normalizePhone(phone) {
         return String(phone || '').replace(/[^\d]/g, '').slice(-10);
@@ -1257,12 +1276,49 @@
         return '';
       }
 
+      function sessionStorageKey(roomId, phone) {
+        return `${SESSION_STORAGE_PREFIX}${encodeURIComponent(roomId)}:${normalizePhone(phone)}`;
+      }
+
+      function loadTripSession(roomId, phone) {
+        if (!roomId || !phone) return '';
+        try {
+          return localStorage.getItem(sessionStorageKey(roomId, phone)) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function localPinStorageKey(roomId, phone) {
+        return `tripsplit_local_pin_v1:${encodeURIComponent(roomId)}:${normalizePhone(phone)}`;
+      }
+
+      async function deriveLocalPinHash(pin, salt) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('PIN protection requires a secure browser context.');
+        }
+        const key = await window.crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(pin),
+          'PBKDF2',
+          false,
+          ['deriveBits']
+        );
+        const bits = await window.crypto.subtle.deriveBits({
+          name: 'PBKDF2',
+          salt: new TextEncoder().encode(salt),
+          iterations: 120000,
+          hash: 'SHA-256'
+        }, key, 256);
+        return Array.from(new Uint8Array(bits), byte => byte.toString(16).padStart(2, '0')).join('');
+      }
+
       function isSharedPoolEnabled() {
         return !state || state.sharedPoolEnabled !== false;
       }
 
       function isCurrentUserAdmin() {
-        return Boolean(state && state.adminPhone && activeActorPhone &&
+        return Boolean(hasTripAccess && activeSessionToken && state && state.adminPhone && activeActorPhone &&
           normalizePhone(activeActorPhone) === normalizePhone(state.adminPhone));
       }
 
@@ -1457,19 +1513,31 @@
       }
 
       async function pullFromCloud(silent = true) {
-        if (!canUseVercelApi() || !cloudRoomId || !activeActorPhone) return false;
+        if (!canUseVercelApi() || !cloudRoomId || !activeSessionToken || activeSessionToken.startsWith('local:')) return false;
         try {
           const res = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}`, {
             cache: 'no-store',
-            headers: { 'x-actor-phone': activeActorPhone }
+            headers: { 'x-actor-session': activeSessionToken }
           });
           if (res.status === 404) {
             return false;
           }
+          if (res.status === 401) {
+            hasTripAccess = false;
+            activeSessionToken = '';
+            try { localStorage.removeItem(sessionStorageKey(cloudRoomId, activeActorPhone)); } catch (e) {}
+            document.getElementById('tripAccessGate').classList.remove('hidden');
+            renderAll();
+            if (!silent) showToast('Sign in again to view this trip.', 'error');
+            return false;
+          }
           if (res.status === 403) {
             hasTripAccess = false;
+            activeSessionToken = '';
+            try { localStorage.removeItem(sessionStorageKey(cloudRoomId, activeActorPhone)); } catch (e) {}
             document.getElementById('tripAccessGate').classList.remove('hidden');
-            if (!silent) showToast('This mobile number is not invited to this trip.', 'error');
+            renderAll();
+            if (!silent) showToast('This mobile number is no longer invited to this trip.', 'error');
             return false;
           }
           if (!res.ok) return false;
@@ -1498,7 +1566,11 @@
         try {
           const res = await fetch(`/api/trips/${encodeURIComponent(roomId)}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'x-actor-phone': activeActorPhone || '' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-actor-phone': activeActorPhone || '',
+              'x-actor-session': activeSessionToken || ''
+            },
             body: JSON.stringify({ data: payloadState })
           });
           if (res.ok) {
@@ -1512,9 +1584,24 @@
             return true;
           }
           if (res.status === 403) {
+            hasTripAccess = false;
+            activeSessionToken = '';
+            try { localStorage.removeItem(sessionStorageKey(roomId, activeActorPhone)); } catch (e) {}
             clearRoomPending(roomId);
             const error = await res.json().catch(() => ({}));
+            document.getElementById('tripAccessGate').classList.remove('hidden');
+            renderAll();
             showToast(error.error || 'You are not allowed to update this trip.', 'error');
+            return false;
+          }
+          if (res.status === 401) {
+            hasTripAccess = false;
+            activeSessionToken = '';
+            try { localStorage.removeItem(sessionStorageKey(roomId, activeActorPhone)); } catch (e) {}
+            document.getElementById('tripAccessGate').classList.remove('hidden');
+            clearRoomPending(roomId);
+            renderAll();
+            showToast('Sign in with your PIN to make changes.', 'error');
             return false;
           }
         } catch (e) {}
@@ -1524,12 +1611,20 @@
       }
 
       async function flushPendingSyncQueue() {
-        if (!canUseVercelApi() || !navigator.onLine) return;
+        if (!canUseVercelApi() || !navigator.onLine || !isCurrentUserAdmin()) return;
         const q = getPendingQueue();
         if (q.length === 0) return;
         for (const rId of q) {
           if (tripsStore[rId]) {
+            const previousSession = activeSessionToken;
+            activeSessionToken = loadTripSession(rId, activeActorPhone);
+            if (!activeSessionToken || activeSessionToken.startsWith('local:')) {
+              activeSessionToken = previousSession;
+              clearRoomPending(rId);
+              continue;
+            }
             await pushToCloud(rId, tripsStore[rId]);
+            activeSessionToken = previousSession;
           } else {
             clearRoomPending(rId);
           }
@@ -1537,14 +1632,14 @@
         showToast('Offline changes synced to cloud', 'info');
       }
 
-      function persistState() {
+      function persistState(syncCloud = true) {
         tripsStore[activeTripKey] = state;
         try {
           localStorage.setItem(ALL_TRIPS_KEY, JSON.stringify(tripsStore));
           localStorage.setItem(ACTIVE_TRIP_ID_KEY, activeTripKey);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
-        if (canUseVercelApi() && cloudRoomId) {
+        if (syncCloud && isCurrentUserAdmin() && canUseVercelApi() && cloudRoomId) {
           if (navigator.onLine) {
             pushToCloud(cloudRoomId, state);
           } else {
@@ -1718,6 +1813,11 @@
 
       // Render All
       function renderAll() {
+        const admin = isCurrentUserAdmin();
+        ['mobileFabAddBtn', 'addSettlementBtn', 'addPoolDepositBtn']
+          .forEach(id => document.getElementById(id).classList.toggle('hidden', !admin));
+        document.getElementById('importBackupControl').classList.toggle('hidden', !admin);
+        document.getElementById('cloudRoomEditControls').classList.toggle('hidden', !admin);
         const analytics = computeAnalytics();
         renderHeader(analytics);
         renderDashboard(analytics);
@@ -1734,14 +1834,16 @@
           switcher.innerHTML = Object.keys(tripsStore).map(k => {
             const tName = (tripsStore[k] && tripsStore[k].tripName) || k;
             return `<option value="${escapeHtml(k)}" ${k === activeTripKey ? 'selected' : ''}>${escapeHtml(tName)}</option>`;
-          }).join('') + `<option value="__NEW_TRIP__">+ Create New Trip...</option>`;
+          }).join('') + (isCurrentUserAdmin() ? `<option value="__NEW_TRIP__">+ Create New Trip...</option>` : '');
         }
         document.getElementById('headerTravelerCount').textContent = `${state.travelers.length} travelers`;
         const roleBadge = document.getElementById('headerRoleBadge');
         if (roleBadge) {
           const admin = isCurrentUserAdmin();
-          roleBadge.textContent = admin ? 'Admin' : 'Member';
-          roleBadge.className = admin ? 'font-semibold text-teal-700' : 'font-medium text-slate-500';
+          roleBadge.textContent = admin ? 'Admin access' : 'View only';
+          roleBadge.className = admin
+            ? 'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-100'
+            : 'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
         }
         document.getElementById('navExpenseBadge').textContent = state.expenses.length;
       }
@@ -1761,7 +1863,7 @@
             valEl.textContent = `Owes ${fmt(Math.abs(me.netBalance))}`;
             valEl.className = 'text-xs sm:text-sm font-semibold text-rose-700 truncate';
             const myTransfer = analytics.transfers.find(t => t.fromId === me.id);
-            if (myTransfer) {
+            if (myTransfer && isCurrentUserAdmin()) {
               actEl.innerHTML = `<button type="button" data-quick-settle="${myTransfer.fromId}|${myTransfer.toId}|${myTransfer.amount}" class="px-2.5 py-1 text-[11px] font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition">Settle</button>`;
             } else {
               actEl.innerHTML = '';
@@ -1871,7 +1973,7 @@
                     const upiBtn = (rec && rec.upiId)
                       ? `<a href="upi://pay?pa=${encodeURIComponent(rec.upiId)}&pn=${encodeURIComponent(rec.name)}&am=${tr.amount.toFixed(2)}&cu=${encodeURIComponent(state.baseCurrency || 'INR')}&tn=${encodeURIComponent(state.tripName || 'TripSplit')}" class="px-2 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition">UPI</a>`
                       : '';
-                    return upiBtn + `<button type="button" data-quick-settle="${tr.fromId}|${tr.toId}|${tr.amount}" class="px-2 py-1 text-[11px] font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200/70 rounded-md transition">Settle</button>`;
+                    return upiBtn + (isCurrentUserAdmin() ? `<button type="button" data-quick-settle="${tr.fromId}|${tr.toId}|${tr.amount}" class="px-2 py-1 text-[11px] font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200/70 rounded-md transition">Settle</button>` : '');
                   })()}
                 </div>
               </div>
@@ -1952,7 +2054,7 @@
               const catMeta = CATEGORIES.find(c => c.id === e.category) || CATEGORIES[6];
               const payer = e.paidByPool ? 'Pool' : (e.payers[0] ? getTravelerName(e.payers[0].travelerId) : 'Split');
               return `
-                <button type="button" data-edit-expense="${e.id}" class="w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-100 transition">
+                ${isCurrentUserAdmin() ? `<button type="button" data-edit-expense="${e.id}" class="w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-100 transition">` : '<div class="w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50/80 border border-slate-100">'}
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-xl ${catMeta.bg} ${catMeta.text} flex items-center justify-center shrink-0">
                       <i data-lucide="${catMeta.icon}" class="w-4 h-4"></i>
@@ -1963,7 +2065,7 @@
                     </div>
                   </div>
                   <div class="text-xs sm:text-sm font-extrabold text-slate-900 shrink-0">${fmt(e.baseAmount)}</div>
-                </button>
+                ${isCurrentUserAdmin() ? '</button>' : '</div>'}
               `;
             }).join('');
           }
@@ -2136,9 +2238,7 @@
                   <div class="text-base font-extrabold text-slate-900">${fmt(e.baseAmount)}</div>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button type="button" data-edit-expense="${e.id}" title="Edit" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition">
-                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                  </button>
+                  ${isCurrentUserAdmin() ? `<button type="button" data-edit-expense="${e.id}" title="Edit" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
                   ${isCurrentUserAdmin() ? `<button type="button" data-delete-expense="${e.id}" title="Delete (Admin)" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                   </button>` : ''}
@@ -2209,7 +2309,8 @@
         // Active User & Activity Log
         const actorSel = document.getElementById('activeUserSelect');
         if (actorSel) {
-          actorSel.innerHTML = state.travelers.map(t => `<option value="${escapeHtml(t.name)}" ${t.name === activeActorName ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
+          actorSel.innerHTML = `<option value="${escapeHtml(activeActorName)}" selected>${escapeHtml(activeActorName)}</option>`;
+          actorSel.disabled = true;
         }
         const logEl = document.getElementById('activityLogList');
         const logs = state.activityLog || [];
@@ -2236,43 +2337,48 @@
 
       // Settings Tab
       function renderSettingsTab() {
+        const admin = isCurrentUserAdmin();
         document.getElementById('settingTripName').value = state.tripName || '';
         document.getElementById('settingBaseCurrency').value = state.baseCurrency || 'INR';
         document.getElementById('settingOverallBudget').value = state.overallBudget || '';
         document.getElementById('settingStartDate').value = state.startDate || '';
         document.getElementById('settingEndDate').value = state.endDate || '';
+        ['settingTripName', 'settingBaseCurrency', 'settingOverallBudget', 'settingStartDate', 'settingEndDate']
+          .forEach(id => { document.getElementById(id).disabled = !admin; });
         const poolToggle = document.getElementById('settingSharedPoolEnabled');
         if (poolToggle) {
           poolToggle.checked = isSharedPoolEnabled();
-          poolToggle.disabled = !isCurrentUserAdmin();
+          poolToggle.disabled = !admin;
         }
 
         const rosterEl = document.getElementById('travelerRosterList');
-        const admin = isCurrentUserAdmin();
         const rolePill = document.getElementById('settingsRolePill');
         if (rolePill) {
-          rolePill.textContent = admin ? 'Admin (Full Access)' : 'Member (Delete Locked)';
+          rolePill.textContent = admin ? 'Admin · Full access' : 'Member · View only';
           rolePill.className = admin
-            ? 'px-2 py-0.5 text-[11px] font-semibold rounded-md bg-teal-50 text-teal-700 border border-teal-200/70 shrink-0'
-            : 'px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600 shrink-0';
+            ? 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200/70 shrink-0'
+            : 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 shrink-0';
         }
-        const phoneInput = document.getElementById('myPhoneLoginInput');
-        if (phoneInput && activeActorPhone) phoneInput.value = activeActorPhone;
+        document.getElementById('settingsAccessNotice').classList.toggle('hidden', admin);
+        document.getElementById('settingsActorLabel').textContent =
+          `${activeActorName || 'Traveler'}${activeActorPhone ? ` · ••••${activeActorPhone.slice(-4)}` : ''}`;
+        document.getElementById('addTravelerForm').classList.toggle('hidden', !admin);
 
-        const resetBtn = document.getElementById('resetBlankTripBtn');
-        if (resetBtn) resetBtn.classList.toggle('hidden', !admin);
+        ['saveTripSettingsBtn', 'resetBlankTripBtn', 'loadDemoTripBtn', 'saveCategoryBudgetsBtn']
+          .forEach(id => document.getElementById(id).classList.toggle('hidden', !admin));
 
         rosterEl.innerHTML = state.travelers.map(t => {
           const isTAdmin = isTravelerAdmin(t);
           return `
             <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
               <div class="flex items-center gap-1.5 flex-1 min-w-[130px]">
-                <input type="text" value="${escapeHtml(t.name)}" data-rename-traveler="${t.id}" placeholder="Name" class="w-full px-2 py-1 text-xs sm:text-sm font-medium bg-white border border-slate-200 rounded-md" />
+                <input type="text" value="${escapeHtml(t.name)}" data-rename-traveler="${t.id}" placeholder="Name" ${admin ? '' : 'disabled'} class="w-full px-2 py-1 text-xs sm:text-sm font-medium bg-white border border-slate-200 rounded-md disabled:bg-slate-100 disabled:text-slate-500" />
                 ${isTAdmin ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-900 text-white shrink-0">Admin</span>` : ''}
               </div>
-              <input type="tel" value="${escapeHtml(t.phone || '')}" data-phone-traveler="${t.id}" placeholder="Mobile" class="w-28 sm:w-32 px-2 py-1 text-xs bg-white border border-slate-200 rounded-md" />
-              <input type="text" value="${escapeHtml(t.upiId || '')}" data-upi-traveler="${t.id}" placeholder="UPI ID" class="w-28 sm:w-32 px-2 py-1 text-xs bg-white border border-slate-200 rounded-md" />
-              ${t.phone ? `<button type="button" data-invite-traveler="${t.id}" title="Copy Invite Link" class="px-2 py-1 text-[11px] font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition">Invite</button>` : ''}
+              <input type="tel" value="${escapeHtml(t.phone || '')}" data-phone-traveler="${t.id}" placeholder="Mobile" ${admin ? '' : 'disabled'} class="w-28 sm:w-32 px-2 py-1 text-xs bg-white border border-slate-200 rounded-md disabled:bg-slate-100 disabled:text-slate-500" />
+              <input type="text" value="${escapeHtml(t.upiId || '')}" data-upi-traveler="${t.id}" placeholder="UPI ID" ${admin ? '' : 'disabled'} class="w-28 sm:w-32 px-2 py-1 text-xs bg-white border border-slate-200 rounded-md disabled:bg-slate-100 disabled:text-slate-500" />
+              ${admin && t.phone ? `<button type="button" data-invite-traveler="${t.id}" title="Copy Invite Link" class="px-2 py-1 text-[11px] font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition">Invite</button>` : ''}
+              ${admin && t.phone ? `<button type="button" data-reset-pin="${escapeHtml(t.phone)}" title="Reset ${escapeHtml(t.name)}'s PIN" class="px-2 py-1 text-[11px] font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-md transition">Reset PIN</button>` : ''}
               ${admin && !isTAdmin ? `<button type="button" data-remove-traveler="${t.id}" title="Remove Traveler" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition"><i data-lucide="user-minus" class="w-4 h-4"></i></button>` : ''}
             </div>
           `;
@@ -2284,7 +2390,7 @@
           return `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
               <label class="block text-xs font-semibold text-slate-700 mb-1">${c.id} (${sym()})</label>
-              <input type="number" min="0" step="100" data-cat-budget="${c.id}" value="${val}" placeholder="No cap" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+              <input type="number" min="0" step="100" data-cat-budget="${c.id}" value="${val}" placeholder="No cap" ${admin ? '' : 'disabled'} class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40 disabled:bg-slate-100 disabled:text-slate-500" />
             </div>
           `;
         }).join('');
@@ -2313,6 +2419,7 @@
 
       // Expense Modal Logic
       function openExpenseModal(expenseId = null) {
+        if (!isCurrentUserAdmin()) return;
         const modal = document.getElementById('expenseModal');
         const title = document.getElementById('expenseModalTitle');
         const deleteBtn = document.getElementById('deleteExpenseInModalBtn');
@@ -2566,6 +2673,10 @@
       // Save Expense
       document.getElementById('expenseForm').addEventListener('submit', (ev) => {
         ev.preventDefault();
+        if (!isCurrentUserAdmin()) {
+          showToast('Members have view-only access. Only the trip admin can make changes.', 'error');
+          return;
+        }
         const errBox = document.getElementById('expenseFormError');
         errBox.classList.add('hidden');
 
@@ -2736,6 +2847,7 @@
 
       // Settle Up Modal
       function openSettleModal(prefillFrom = null, prefillTo = null, prefillAmt = null) {
+        if (!isCurrentUserAdmin()) return;
         const fromSel = document.getElementById('settleFrom');
         const toSel = document.getElementById('settleTo');
         const opts = state.travelers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
@@ -2752,6 +2864,10 @@
 
       document.getElementById('settleForm').addEventListener('submit', (ev) => {
         ev.preventDefault();
+        if (!isCurrentUserAdmin()) {
+          showToast('Members have view-only access. Only the trip admin can make changes.', 'error');
+          return;
+        }
         const fromId = document.getElementById('settleFrom').value;
         const toId = document.getElementById('settleTo').value;
         const amount = round2(document.getElementById('settleAmount').value);
@@ -2777,6 +2893,7 @@
 
       // Pool Deposit Modal
       function openPoolModal() {
+        if (!isCurrentUserAdmin()) return;
         const sel = document.getElementById('poolTraveler');
         sel.innerHTML = state.travelers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
         document.getElementById('poolAmount').value = '';
@@ -2787,6 +2904,10 @@
 
       document.getElementById('poolForm').addEventListener('submit', (ev) => {
         ev.preventDefault();
+        if (!isCurrentUserAdmin()) {
+          showToast('Members have view-only access. Only the trip admin can make changes.', 'error');
+          return;
+        }
         const travelerId = document.getElementById('poolTraveler').value;
         const amount = round2(document.getElementById('poolAmount').value);
         const date = document.getElementById('poolDate').value;
@@ -2925,6 +3046,10 @@
         copyTextToClipboard(document.getElementById('cloudRoomLinkInput').value, 'Cloud Room link copied!');
       });
       document.getElementById('joinSyncRoomBtn').addEventListener('click', async () => {
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can change the sync room.', 'error');
+          return;
+        }
         const clean = (document.getElementById('cloudRoomIdInput').value || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
         if (!clean) {
           showToast('Enter a valid Room ID (letters, numbers, - or _)', 'error');
@@ -2932,11 +3057,19 @@
         }
         cloudRoomId = clean;
         lastCloudUpdatedAt = null;
+        activeSessionToken = loadTripSession(cloudRoomId, activeActorPhone);
+        hasTripAccess = Boolean(activeSessionToken && state.travelers.some(t => normalizePhone(t.phone) === activeActorPhone));
         try { localStorage.setItem(ROOM_STORAGE_KEY, cloudRoomId); } catch (e) {}
         updateCloudRoomLinkUI();
-        const ok = await pullFromCloud(false);
+        document.getElementById('tripAccessPhone').value = activeActorPhone;
+        document.getElementById('tripAccessGate').classList.toggle('hidden', hasTripAccess);
+        pendingPinMode = null;
+        document.getElementById('tripAccessPinFields').classList.add('hidden');
+        document.getElementById('tripAccessPinConfirmWrap').classList.add('hidden');
+        const ok = hasTripAccess ? await pullFromCloud(false) : false;
         if (!ok) {
-          showToast('Room saved locally (connect Vercel Postgres when hosted)', 'info');
+          document.getElementById('tripAccessGate').classList.remove('hidden');
+          showToast('Sign in with your invited mobile number and PIN for this room.', 'info');
         }
       });
 
@@ -2957,6 +3090,11 @@
       });
 
       document.getElementById('importJsonInput').addEventListener('change', (ev) => {
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can import a backup.', 'error');
+          ev.target.value = '';
+          return;
+        }
         const file = ev.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -3006,6 +3144,10 @@
       });
 
       document.getElementById('deleteExpenseInModalBtn').addEventListener('click', () => {
+        if (!isCurrentUserAdmin()) {
+          showToast('Members have view-only access.', 'error');
+          return;
+        }
         const id = document.getElementById('expId').value;
         if (!id) return;
         state.expenses = state.expenses.filter(e => e.id !== id);
@@ -3033,7 +3175,7 @@
       });
 
       // Delegated clicks in Main Content
-      document.querySelector('main').addEventListener('click', (ev) => {
+      document.querySelector('main').addEventListener('click', async (ev) => {
         const quickSettle = ev.target.closest('[data-quick-settle]');
         if (quickSettle) {
           const [fromId, toId, amt] = quickSettle.dataset.quickSettle.split('|');
@@ -3084,6 +3226,46 @@
           renderAll();
           return;
         }
+        const resetPin = ev.target.closest('[data-reset-pin]');
+        if (resetPin) {
+          if (!isCurrentUserAdmin()) {
+            showToast('Only the trip admin can reset PINs.', 'error');
+            return;
+          }
+          const targetPhone = normalizePhone(resetPin.dataset.resetPin);
+          const targetTraveler = state.travelers.find(t => normalizePhone(t.phone) === targetPhone);
+          if (!targetTraveler || !window.confirm(`Reset the PIN for ${targetTraveler.name}?`)) return;
+          try {
+            if (canUseVercelApi() && !activeSessionToken.startsWith('local:')) {
+              const response = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}/auth`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-actor-session': activeSessionToken
+                },
+                body: JSON.stringify({ action: 'reset_pin', phone: targetPhone })
+              });
+              const result = await response.json().catch(() => ({}));
+              if (!response.ok) throw new Error(result.error || 'Could not reset the PIN.');
+            } else {
+              localStorage.removeItem(localPinStorageKey(cloudRoomId, targetPhone));
+            }
+            localStorage.removeItem(sessionStorageKey(cloudRoomId, targetPhone));
+            if (targetPhone === activeActorPhone) {
+              activeSessionToken = '';
+              hasTripAccess = false;
+              pendingPinMode = null;
+              document.getElementById('tripAccessPhone').value = targetPhone;
+              document.getElementById('tripAccessPinFields').classList.add('hidden');
+              document.getElementById('tripAccessGate').classList.remove('hidden');
+              renderAll();
+            }
+            showToast('PIN reset. The traveler can create a new PIN next time they sign in.');
+          } catch (err) {
+            showToast(err.message || 'Could not reset the PIN.', 'error');
+          }
+          return;
+        }
         const inviteTrav = ev.target.closest('[data-invite-traveler]');
         if (inviteTrav) {
           const t = state.travelers.find(x => x.id === inviteTrav.dataset.inviteTraveler);
@@ -3118,6 +3300,10 @@
 
       // Rename traveler & update UPI ID inline
       document.getElementById('travelerRosterList').addEventListener('change', (ev) => {
+        if (!isCurrentUserAdmin()) {
+          renderSettingsTab();
+          return;
+        }
         if (ev.target.matches('[data-rename-traveler]')) {
           const tid = ev.target.dataset.renameTraveler;
           const newName = ev.target.value.trim();
@@ -3152,6 +3338,10 @@
       });
 
       function createNewTripFlow() {
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can create trips.', 'error');
+          return;
+        }
         document.getElementById('newTripNameInput').value = '';
         document.getElementById('newTripAdminName').value = activeActorName || '';
         document.getElementById('newTripAdminPhone').value = activeActorPhone || '';
@@ -3166,14 +3356,22 @@
         document.getElementById('createTripModal').classList.add('hidden');
         renderHeader(computeAnalytics());
       });
-      document.getElementById('createTripForm').addEventListener('submit', (ev) => {
+      document.getElementById('createTripForm').addEventListener('submit', async (ev) => {
         ev.preventDefault();
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can create trips.', 'error');
+          return;
+        }
         const tripName = document.getElementById('newTripNameInput').value.trim();
         const adminName = document.getElementById('newTripAdminName').value.trim();
         const adminPhone = normalizePhone(document.getElementById('newTripAdminPhone').value);
         const currency = document.getElementById('newTripCurrency').value;
         if (!tripName || !adminName || adminPhone.length < 7) {
           showToast('Enter trip name, your name, and valid mobile number', 'error');
+          return;
+        }
+        if (adminPhone !== activeActorPhone) {
+          showToast('The new trip admin number must match your signed-in mobile number.', 'error');
           return;
         }
         const slug = tripName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24).replace(/^-|-$/g, '') || 'trip';
@@ -3198,11 +3396,19 @@
         lastCloudUpdatedAt = null;
         state = tripsStore[newKey];
         syncActorFromPhone(adminPhone);
-        persistState();
+        activeSessionToken = '';
+        hasTripAccess = false;
+        persistState(false);
+        if (canUseVercelApi()) await pushToCloud(newKey, state);
         document.getElementById('createTripModal').classList.add('hidden');
+        pendingPinMode = null;
+        document.getElementById('tripAccessPhone').value = adminPhone;
+        document.getElementById('tripAccessPinFields').classList.add('hidden');
+        document.getElementById('tripAccessPinConfirmWrap').classList.add('hidden');
+        document.getElementById('tripAccessGate').classList.remove('hidden');
         renderAll();
         switchTab('settings');
-        showToast(`Created "${tripName}" as Admin — onboard travelers below`);
+        showToast(`Created "${tripName}". Set your PIN to continue.`);
       });
 
       // Trip Switcher & New Trip
@@ -3217,29 +3423,28 @@
           cloudRoomId = nextId;
           lastCloudUpdatedAt = null;
           state = tripsStore[activeTripKey];
-          persistState();
+          activeSessionToken = loadTripSession(cloudRoomId, activeActorPhone);
+          hasTripAccess = Boolean(activeSessionToken && state.travelers.some(t => normalizePhone(t.phone) === activeActorPhone));
+          persistState(false);
+          document.getElementById('tripAccessPhone').value = activeActorPhone;
+          document.getElementById('tripAccessGate').classList.toggle('hidden', hasTripAccess);
+          pendingPinMode = null;
+          document.getElementById('tripAccessPinFields').classList.add('hidden');
+          document.getElementById('tripAccessPinConfirmWrap').classList.add('hidden');
           renderAll();
-          if (canUseVercelApi()) pullFromCloud(true);
+          if (hasTripAccess && canUseVercelApi()) pullFromCloud(true);
+          else document.getElementById('tripAccessGate').classList.remove('hidden');
           showToast(`Switched to ${state.tripName}`);
         }
-      });
-
-      document.getElementById('activeUserSelect').addEventListener('change', (ev) => {
-        activeActorName = ev.target.value;
-        const found = state.travelers.find(t => t.name === activeActorName);
-        if (found && found.phone) {
-          syncActorFromPhone(found.phone);
-        } else {
-          activeActorPhone = '';
-          try { localStorage.setItem(ACTIVE_USER_KEY, activeActorName); } catch (e) {}
-        }
-        renderAll();
-        showToast(`Signed in as ${activeActorName} (${isCurrentUserAdmin() ? 'Admin' : 'Member'})`, 'info');
       });
 
       // Onboard traveler by mobile number
       document.getElementById('addTravelerForm').addEventListener('submit', (ev) => {
         ev.preventDefault();
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can manage invitations.', 'error');
+          return;
+        }
         const nameInp = document.getElementById('newTravelerName');
         const phoneInp = document.getElementById('newTravelerPhone');
         const name = nameInp.value.trim();
@@ -3261,22 +3466,19 @@
         showToast(`${name} onboarded`);
       });
 
-      // Verify / Switch identity by mobile number
-      document.getElementById('myPhoneLoginBtn').addEventListener('click', () => {
-        const phone = normalizePhone(document.getElementById('myPhoneLoginInput').value);
-        const match = state.travelers.find(t => normalizePhone(t.phone) === phone);
-        if (!match) {
-          showToast('Mobile number not found in this trip roster', 'error');
-          return;
-        }
-        syncActorFromPhone(phone);
-        renderAll();
-        showToast(`Signed in as ${match.name} (${isCurrentUserAdmin() ? 'Admin' : 'Member'})`);
+      document.getElementById('tripAccessPhone').addEventListener('input', () => {
+        pendingPinMode = null;
+        document.getElementById('tripAccessPinFields').classList.add('hidden');
+        document.getElementById('tripAccessPinConfirmWrap').classList.add('hidden');
+        document.getElementById('tripAccessPin').value = '';
+        document.getElementById('tripAccessPinConfirm').value = '';
+        document.getElementById('tripAccessSubmit').textContent = 'Continue';
       });
 
       document.getElementById('tripAccessForm').addEventListener('submit', async (ev) => {
         ev.preventDefault();
         const phone = normalizePhone(document.getElementById('tripAccessPhone').value);
+        const pin = document.getElementById('tripAccessPin').value;
         const errorEl = document.getElementById('tripAccessError');
         const submitBtn = document.getElementById('tripAccessSubmit');
         errorEl.classList.add('hidden');
@@ -3289,56 +3491,108 @@
         submitBtn.disabled = true;
         submitBtn.textContent = 'Checking...';
         try {
-          let accessGranted = false;
-          if (canUseVercelApi()) {
-            try {
-              const res = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}`, {
-                cache: 'no-store',
-                headers: { 'x-actor-phone': phone }
+          if (!pendingPinMode) {
+            let useLocalPin = !canUseVercelApi();
+            let requiresPin;
+            if (canUseVercelApi()) {
+              const statusResponse = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}/auth`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'status', phone })
               });
-              if (res.status === 403) {
+              const statusData = await statusResponse.json().catch(() => ({}));
+              if (statusResponse.status === 404 && state.travelers.some(t => normalizePhone(t.phone) === phone)) {
+                useLocalPin = true;
+              } else if (!statusResponse.ok) {
+                throw new Error(statusData.error || 'Could not verify this mobile number.');
+              } else {
+                requiresPin = Boolean(statusData.requiresPin);
+              }
+            }
+
+            if (useLocalPin) {
+              const savedPin = localStorage.getItem(localPinStorageKey(cloudRoomId, phone));
+              requiresPin = !savedPin;
+              if (!state.travelers.some(t => normalizePhone(t.phone) === phone)) {
                 throw new Error('This mobile number is not invited to this trip. Ask the trip admin to invite you.');
               }
-              if (res.status === 404) {
-                accessGranted = state.travelers.some(t => normalizePhone(t.phone) === phone);
-              } else if (res.ok) {
-                const json = await res.json();
-                if (json && json.data && Array.isArray(json.data.travelers)) {
-                  state = json.data;
-                  tripsStore[activeTripKey] = state;
-                  lastCloudUpdatedAt = json.updatedAt || null;
-                  accessGranted = true;
-                }
-              } else {
-                const json = await res.json().catch(() => ({}));
-                throw new Error(json.error || 'Could not verify access to this trip.');
-              }
-            } catch (err) {
-              if (err.message.includes('not invited') || err.message.includes('Could not verify') ||
-                err.message.includes('Database') || err.message.includes('configured')) {
-                throw err;
-              }
-              accessGranted = state.travelers.some(t => normalizePhone(t.phone) === phone);
             }
-          } else {
-            accessGranted = state.travelers.some(t => normalizePhone(t.phone) === phone);
+            pendingPinMode = `${useLocalPin ? 'local-' : ''}${requiresPin ? 'setup' : 'login'}`;
+            document.getElementById('tripAccessPinFields').classList.remove('hidden');
+            document.getElementById('tripAccessPinConfirmWrap').classList.toggle('hidden', !requiresPin);
+            document.getElementById('tripAccessPin').value = '';
+            document.getElementById('tripAccessPinConfirm').value = '';
+            document.getElementById('tripAccessPin').focus();
+            submitBtn.textContent = requiresPin ? 'Create PIN' : 'Sign in';
+            return;
           }
 
-          if (!accessGranted) {
-            throw new Error('This mobile number is not invited to this trip. Ask the trip admin to invite you.');
+          if (!/^\d{6}$/.test(pin)) {
+            throw new Error('Enter a six-digit PIN.');
           }
+          const isSetup = pendingPinMode.endsWith('setup');
+          const isLocalPin = pendingPinMode.startsWith('local-');
+          if (isSetup && pin !== document.getElementById('tripAccessPinConfirm').value) {
+            throw new Error('The PINs do not match.');
+          }
+
+          if (isLocalPin) {
+            const key = localPinStorageKey(cloudRoomId, phone);
+            if (isSetup) {
+              const saltBytes = window.crypto.getRandomValues(new Uint8Array(16));
+              const salt = Array.from(saltBytes, byte => byte.toString(16).padStart(2, '0')).join('');
+              const hash = await deriveLocalPinHash(pin, salt);
+              localStorage.setItem(key, JSON.stringify({ salt, hash }));
+            } else {
+              const record = JSON.parse(localStorage.getItem(key) || 'null');
+              if (!record || await deriveLocalPinHash(pin, record.salt) !== record.hash) {
+                throw new Error('Incorrect PIN.');
+              }
+            }
+            activeSessionToken = `local:${phone}`;
+          } else {
+            const authResponse = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}/auth`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: isSetup ? 'setup' : 'login', phone, pin })
+            });
+            const authData = await authResponse.json().catch(() => ({}));
+            if (!authResponse.ok) {
+              if (authResponse.status === 409 && isSetup) {
+                pendingPinMode = 'login';
+                document.getElementById('tripAccessPinConfirmWrap').classList.add('hidden');
+                throw new Error('A PIN was just created for this number. Enter that PIN to continue.');
+              }
+              throw new Error(authData.error || 'PIN verification failed.');
+            }
+            if (!authData.sessionToken) {
+              throw new Error('PIN was accepted, but no secure session was issued.');
+            }
+            activeSessionToken = authData.sessionToken;
+          }
+
           syncActorFromPhone(phone);
           hasTripAccess = true;
+          try {
+            localStorage.setItem(sessionStorageKey(cloudRoomId, phone), activeSessionToken);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+          if (canUseVercelApi() && !activeSessionToken.startsWith('local:')) {
+            await pullFromCloud(true);
+            if (!hasTripAccess) throw new Error('Your trip access could not be verified.');
+            syncActorFromPhone(phone);
+          }
+          pendingPinMode = null;
           document.getElementById('tripAccessGate').classList.add('hidden');
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           renderAll();
-          if (canUseVercelApi()) pullFromCloud(true);
         } catch (err) {
           errorEl.textContent = err.message || 'Could not verify access to this trip.';
           errorEl.classList.remove('hidden');
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Continue';
+          submitBtn.textContent = pendingPinMode
+            ? (pendingPinMode.endsWith('setup') ? 'Create PIN' : 'Sign in')
+            : 'Continue';
         }
       });
 
@@ -3358,6 +3612,10 @@
 
       // Save Trip Settings
       document.getElementById('saveTripSettingsBtn').addEventListener('click', () => {
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can change settings.', 'error');
+          return;
+        }
         state.tripName = document.getElementById('settingTripName').value.trim() || 'Group Trip';
         state.baseCurrency = document.getElementById('settingBaseCurrency').value;
         state.overallBudget = Number(document.getElementById('settingOverallBudget').value) || 0;
@@ -3373,6 +3631,10 @@
 
       // Save Category Budgets
       document.getElementById('saveCategoryBudgetsBtn').addEventListener('click', () => {
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can change budgets.', 'error');
+          return;
+        }
         if (!state.categoryBudgets) state.categoryBudgets = {};
         document.querySelectorAll('[data-cat-budget]').forEach(inp => {
           state.categoryBudgets[inp.dataset.catBudget] = Number(inp.value) || 0;
@@ -3384,6 +3646,10 @@
 
       // Reset Trip (Clear All Data) & Sample Trip
       document.getElementById('resetBlankTripBtn').addEventListener('click', () => {
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can reset this trip.', 'error');
+          return;
+        }
         document.getElementById('resetConfirmModal').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
       });
@@ -3393,6 +3659,10 @@
       });
 
       document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can reset this trip.', 'error');
+          return;
+        }
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         try { if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
         state = {
@@ -3417,6 +3687,10 @@
       });
 
       document.getElementById('loadDemoTripBtn').addEventListener('click', () => {
+        if (!isCurrentUserAdmin()) {
+          showToast('Only the trip admin can replace trip data.', 'error');
+          return;
+        }
         state = getDefaultDemoState();
         persistState();
         renderAll();
@@ -3473,12 +3747,23 @@
       });
 
       // Initialize
+      const accessGate = document.getElementById('tripAccessGate');
+      if (activeActorPhone) {
+        document.getElementById('tripAccessPhone').value = activeActorPhone;
+      }
+      try {
+        const invitePhone = normalizePhone(new URLSearchParams(window.location.search).get('phone'));
+        if (!document.getElementById('tripAccessPhone').value && invitePhone) {
+          document.getElementById('tripAccessPhone').value = invitePhone;
+        }
+      } catch (e) {}
+      accessGate.classList.toggle('hidden', hasTripAccess);
       renderAll();
       if (canUseVercelApi()) {
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register('/sw.js').catch(() => {});
         }
-        flushPendingSyncQueue();
+        if (hasTripAccess) flushPendingSyncQueue();
         pullFromCloud(true);
         setInterval(() => pullFromCloud(true), 8000);
         window.addEventListener('online', flushPendingSyncQueue);
