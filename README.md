@@ -11,7 +11,7 @@ A mobile-first Group Trip Expense Tracker & Splitter designed for **Vercel** + *
 - `vercel.json` — Routing configuration
 
 ## Trip Access and Roles
-Enter a mobile number on the trip invite list. On first sign-in, create a six-digit PIN; future sign-ins require that PIN. PINs are stored as salted hashes, and cloud sessions expire after 30 days. Only the trip admin can change trip data, settings, invitations, or reset traveler PINs; other invited travelers have view-only access.
+Anyone can start a new trip from the access screen or trip switcher; its creator is the trip admin and sets a six-digit PIN to continue. To join an existing trip, enter a mobile number on that trip's invite list. On first sign-in, create a six-digit PIN; future sign-ins require that PIN. PINs are stored as salted hashes, and cloud sessions expire after 30 days. Only the trip admin can change trip data, settings, invitations, or reset traveler PINs; other invited travelers have view-only access. If a number is not invited, ask the trip admin to add it or create a separate trip.
 
 PIN setup checks that the number is invited but does not verify ownership with SMS. Share invite details only with the intended traveler. In local-only mode, PIN hashes and sessions are stored in the browser and do not provide the same protection as cloud authentication.
 

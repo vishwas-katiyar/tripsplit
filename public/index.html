@@ -576,7 +576,7 @@
     <form id="tripAccessForm" class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-4">
       <div>
         <h2 class="text-lg font-bold text-slate-900">Secure trip access</h2>
-        <p class="text-sm text-slate-500 mt-1">Enter your invited mobile number, then create a six-digit PIN or enter your existing PIN. Members have view-only access.</p>
+        <p class="text-sm text-slate-500 mt-1">Enter the mobile number invited by the trip admin, then create a six-digit PIN or enter your existing PIN. Members have view-only access.</p>
       </div>
       <label class="block text-xs font-semibold text-slate-600">
         Mobile number
@@ -594,6 +594,10 @@
       </div>
       <p id="tripAccessError" class="hidden text-sm text-rose-600" role="alert"></p>
       <button id="tripAccessSubmit" type="submit" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-xl">Continue</button>
+      <div class="border-t border-slate-100 pt-4 space-y-2 text-center">
+        <p class="text-xs text-slate-500">Not invited yet? Contact the trip admin and ask them to add your mobile number, or start a trip of your own.</p>
+        <button id="createTripFromGateBtn" type="button" class="w-full px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">Create a new trip</button>
+      </div>
     </form>
   </div>
 
@@ -945,12 +949,12 @@
   </div>
 
   <!-- MODAL 7: CREATE NEW TRIP (ADMIN SETUP) -->
-  <div id="createTripModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="createTripModal" class="hidden fixed inset-0 z-[110] bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl animate-fade-up">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">Create New Trip</h3>
-          <p class="text-xs text-slate-500">You'll be set as the Trip Admin with delete permissions.</p>
+          <p class="text-xs text-slate-500">You'll be the trip admin. Your mobile number will be used to set up your PIN.</p>
         </div>
         <button id="closeCreateTripModalBtn" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -1834,7 +1838,7 @@
           switcher.innerHTML = Object.keys(tripsStore).map(k => {
             const tName = (tripsStore[k] && tripsStore[k].tripName) || k;
             return `<option value="${escapeHtml(k)}" ${k === activeTripKey ? 'selected' : ''}>${escapeHtml(tName)}</option>`;
-          }).join('') + (isCurrentUserAdmin() ? `<option value="__NEW_TRIP__">+ Create New Trip...</option>` : '');
+          }).join('') + `<option value="__NEW_TRIP__">+ Create New Trip...</option>`;
         }
         document.getElementById('headerTravelerCount').textContent = `${state.travelers.length} travelers`;
         const roleBadge = document.getElementById('headerRoleBadge');
@@ -3338,15 +3342,14 @@
       });
 
       function createNewTripFlow() {
-        if (!isCurrentUserAdmin()) {
-          showToast('Only the trip admin can create trips.', 'error');
-          return;
-        }
         document.getElementById('newTripNameInput').value = '';
-        document.getElementById('newTripAdminName').value = activeActorName || '';
-        document.getElementById('newTripAdminPhone').value = activeActorPhone || '';
+        document.getElementById('newTripAdminName').value = activeActorPhone ? activeActorName : '';
+        document.getElementById('newTripAdminPhone').value =
+          activeActorPhone || document.getElementById('tripAccessPhone').value || '';
         document.getElementById('createTripModal').classList.remove('hidden');
       }
+
+      document.getElementById('createTripFromGateBtn').addEventListener('click', createNewTripFlow);
 
       document.getElementById('closeCreateTripModalBtn').addEventListener('click', () => {
         document.getElementById('createTripModal').classList.add('hidden');
@@ -3358,20 +3361,12 @@
       });
       document.getElementById('createTripForm').addEventListener('submit', async (ev) => {
         ev.preventDefault();
-        if (!isCurrentUserAdmin()) {
-          showToast('Only the trip admin can create trips.', 'error');
-          return;
-        }
         const tripName = document.getElementById('newTripNameInput').value.trim();
         const adminName = document.getElementById('newTripAdminName').value.trim();
         const adminPhone = normalizePhone(document.getElementById('newTripAdminPhone').value);
         const currency = document.getElementById('newTripCurrency').value;
         if (!tripName || !adminName || adminPhone.length < 7) {
           showToast('Enter trip name, your name, and valid mobile number', 'error');
-          return;
-        }
-        if (adminPhone !== activeActorPhone) {
-          showToast('The new trip admin number must match your signed-in mobile number.', 'error');
           return;
         }
         const slug = tripName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24).replace(/^-|-$/g, '') || 'trip';
@@ -3503,6 +3498,8 @@
               const statusData = await statusResponse.json().catch(() => ({}));
               if (statusResponse.status === 404 && state.travelers.some(t => normalizePhone(t.phone) === phone)) {
                 useLocalPin = true;
+              } else if (statusResponse.status === 403) {
+                throw new Error('This mobile number is not invited to this trip. Contact the trip admin and ask them to add your number, or create a new trip below.');
               } else if (!statusResponse.ok) {
                 throw new Error(statusData.error || 'Could not verify this mobile number.');
               } else {
@@ -3514,7 +3511,7 @@
               const savedPin = localStorage.getItem(localPinStorageKey(cloudRoomId, phone));
               requiresPin = !savedPin;
               if (!state.travelers.some(t => normalizePhone(t.phone) === phone)) {
-                throw new Error('This mobile number is not invited to this trip. Ask the trip admin to invite you.');
+                throw new Error('This mobile number is not invited to this trip. Contact the trip admin and ask them to add your number, or create a new trip below.');
               }
             }
             pendingPinMode = `${useLocalPin ? 'local-' : ''}${requiresPin ? 'setup' : 'login'}`;
