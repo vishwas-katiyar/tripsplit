@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripSplit — Group Trip Expense Tracker & Splitter</title>
+  <meta id="themeColorMeta" name="theme-color" content="#F6F7F9" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { color-scheme: light; }
+    html.dark { color-scheme: dark; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #F6F7F9;
+      color: #09090B;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.18s ease-out forwards; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-surface {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    html.dark body {
+      background-color: #09090B;
+      color: #FAFAFA;
+    }
+    html.dark .card-surface {
+      background: #121215;
+      border: 1px solid #27272A;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    html.dark .app-header {
+      background-color: rgba(9, 9, 11, 0.86) !important;
+      border-color: #27272A !important;
+    }
+    html.dark .bg-white, html.dark .bg-white\/92, html.dark .bg-white\/95 {
+      background-color: #121215 !important;
+    }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/80, html.dark .bg-slate-50\/50 {
+      background-color: #1C1C21 !important;
+    }
+    html.dark .bg-slate-100, html.dark .bg-slate-100\/90 {
+      background-color: #27272A !important;
+    }
+    html.dark .border-slate-200, html.dark .border-slate-200\/80, html.dark .border-slate-200\/60, html.dark .border-slate-100, html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #27272A !important;
+    }
+    html.dark input, html.dark select { color: #FAFAFA; }
+    html.dark .text-slate-900 { color: #FAFAFA !important; }
+    html.dark .text-slate-800 { color: #E4E4E7 !important; }
+    html.dark .text-slate-700 { color: #D4D4D8 !important; }
+    html.dark .text-slate-600 { color: #A1A1AA !important; }
+    html.dark .text-slate-500 { color: #8B8B94 !important; }
+    /* Dark-mode adaptive semantic tints */
+    html.dark .bg-teal-50 { background-color: rgba(20, 184, 166, 0.14) !important; }
+    html.dark .text-teal-700, html.dark .text-teal-600 { color: #2DD4BF !important; }
+    html.dark .border-teal-200, html.dark .border-teal-200\/70 { border-color: rgba(45, 212, 191, 0.25) !important; }
+    html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14) !important; }
+    html.dark .text-emerald-700, html.dark .text-emerald-600 { color: #34D399 !important; }
+    html.dark .border-emerald-200 { border-color: rgba(52, 211, 153, 0.25) !important; }
+    html.dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.14) !important; }
+    html.dark .text-rose-700, html.dark .text-rose-600 { color: #FB7185 !important; }
+    html.dark .border-rose-200 { border-color: rgba(251, 113, 133, 0.25) !important; }
+    html.dark .bg-indigo-50 { background-color: rgba(59, 130, 246, 0.14) !important; }
+    html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #60A5FA !important; }
+    html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14) !important; }
+    html.dark .text-amber-700 { color: #FBBF24 !important; }
+    html.dark .border-amber-200 { border-color: rgba(251, 191, 36, 0.25) !important; }
+    /* Apple iOS 26 Liquid Glass Tab Bar Material */
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 10px 30px -8px rgba(9, 9, 11, 0.12),
+        0 2px 6px -1px rgba(9, 9, 11, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    html.dark .liquid-glass {
+      background: rgba(28, 28, 32, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 12px 32px -8px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .liquid-tab.active {
+      background: rgba(9, 9, 11, 0.07);
+      color: #007AFF;
+    }
+    html.dark .liquid-tab.active {
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #0A84FF !important;
+    }
+    .bottom-edge-scrim {
+      background: linear-gradient(to top, rgba(250, 250, 250, 0.92) 0%, rgba(250, 250, 250, 0.55) 45%, rgba(250, 250, 250, 0) 100%);
+    }
+    html.dark .bottom-edge-scrim {
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.55) 45%, rgba(9, 9, 11, 0) 100%);
+    }
+  </style>
+</head>
+<body class="tabular-nums text-slate-900 antialiased pb-28 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Professional Minimal Header -->
+  <header class="app-header sticky top-0 z-30 bg-[#F6F7F9]/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerTripName" class="hidden">Rann of Kutch with Dholavira</h1>
+          <select id="tripSwitcherSelect" aria-label="Switch Trip" class="max-w-[210px] sm:max-w-xs text-sm sm:text-[15px] font-semibold text-slate-900 bg-transparent rounded-md py-0.5 -ml-0.5 focus:outline-none truncate cursor-pointer"></select>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+            <span id="headerTravelerCount">5 travelers</span>
+            <span>·</span>
+            <span id="headerRoleBadge" class="font-semibold text-slate-700">Admin</span>
+            <span>·</span>
+            <span id="syncBadge" class="inline-flex items-center gap-1 text-slate-500 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Saved Locally
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="themeToggleBtn" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode" class="inline-flex items-center justify-center w-8 h-8 text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">
+          <i id="themeToggleIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="shareSyncBtn" type="button" title="Share & Export" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Share</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-3.5 sm:px-5 py-4 sm:py-6 space-y-5">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- Clean Financial Summary Card -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-medium text-slate-500">Total Trip Spend</div>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <span id="kpiTotalSpend" class="text-3xl font-semibold tracking-tight text-slate-900">₹0.00</span>
+              <span id="kpiDailyPace" class="text-xs font-medium text-slate-500">₹0 / day</span>
+            </div>
+          </div>
+
+          <div id="personalPositionCard" class="flex items-center justify-between sm:justify-end gap-3 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="personalPosIcon" class="w-7 h-7 rounded-md bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                <i data-lucide="user" class="w-3.5 h-3.5"></i>
+              </div>
+              <div class="min-w-0">
+                <div id="personalPosLabel" class="text-[10px] font-medium uppercase tracking-wider text-slate-500">Position</div>
+                <div id="personalPosValue" class="text-xs sm:text-sm font-semibold text-slate-900 truncate">Calculating...</div>
+              </div>
+            </div>
+            <div id="personalPosAction" class="shrink-0"></div>
+          </div>
+        </div>
+
+        <div id="kpiBudgetProgressWrap" class="px-4 sm:px-5 pb-4">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span>Remaining: <strong id="kpiRemainingBudget" class="font-semibold text-slate-900">—</strong></span>
+            <span id="kpiBudgetSub">Set a trip budget</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="kpiBudgetBar" class="h-full bg-teal-600 rounded-full transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="kpiStatsGrid" class="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 bg-slate-50/50">
+          <div class="px-3.5 py-2.5">
+            <div class="text-[11px] text-slate-500">Expenses</div>
+            <div id="kpiExpenseCount" class="text-sm sm:text-base font-semibold text-slate-900 mt-0.5">0</div>
+          </div>
+          <div class="px-3.5 py-2.5">
+            <div class="text-[11px] text-slate-500">Avg / Person</div>
+            <div id="kpiAvgPerPerson" class="text-sm sm:text-base font-semibold text-slate-900 mt-0.5">₹0</div>
+            <div id="kpiPerPersonSub" class="hidden">Across 5 travelers</div>
+          </div>
+          <div id="kpiPoolStatCol" class="px-3.5 py-2.5">
+            <div class="text-[11px] text-slate-500">Shared Pool</div>
+            <div id="kpiPoolBalanceSub" class="text-sm sm:text-base font-semibold text-slate-900 mt-0.5">₹0 left</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Traveler Balances Strip -->
+      <div class="card-surface rounded-2xl p-3.5 sm:p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Travelers</h2>
+          <button type="button" id="manageTravelersQuickBtn" class="text-xs font-medium text-[#007AFF] dark:text-[#0A84FF] hover:underline">Manage</button>
+        </div>
+        <div id="travelerAvatarStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <!-- Who Pays Whom + Recent Expenses (Clean 2-Column Bento) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Who Pays Whom -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Who Pays Whom</h2>
+              <p class="text-xs text-slate-500">Minimum transfers to settle up</p>
+            </div>
+            <button id="copySummaryDashBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-full transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              Copy
+            </button>
+          </div>
+          <div id="whoPaysWhomList" class="space-y-2 flex-1"></div>
+        </div>
+
+        <!-- Recent Activity Feed -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Recent Expenses</h2>
+              <p class="text-xs text-slate-500">Latest logged bills</p>
+            </div>
+            <button id="seeAllExpensesBtn" type="button" class="text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] hover:underline">See all →</button>
+          </div>
+          <div id="recentExpensesDashList" class="space-y-2 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 card-surface rounded-2xl p-4 sm:p-5">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Spend by Category</h2>
+          <p class="text-xs text-slate-500 mb-4">Distribution across 7 trip categories</p>
+          <div class="relative h-64">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-7 card-surface rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-base font-bold text-slate-900">Daily Spending Trend</h2>
+            <span id="dailyPaceBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Expenses grouped by date in base currency</p>
+          <div class="relative h-64">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Breakdown Table & Budget Targets -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Category Breakdown & Budget Status</h2>
+            <p class="text-xs text-slate-500">Track category totals against optional targets</p>
+          </div>
+          <button id="editBudgetsShortcutBtn" type="button" class="text-xs font-medium text-[#007AFF] dark:text-[#0A84FF] hover:underline">Edit Targets</button>
+        </div>
+        <div id="categoryBreakdownList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXPENSES LOG -->
+    <section id="tab-expenses" class="tab-panel hidden space-y-4">
+      <!-- Search & Filter Bar -->
+      <div class="card-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Search description, merchant, or notes..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="clearFiltersBtn" type="button" class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl whitespace-nowrap">Reset Filters</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <select id="filterCategory" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40">
+            <option value="">All Categories</option>
+          </select>
+          <select id="filterPayer" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40">
+            <option value="">All Payers</option>
+          </select>
+          <select id="filterParticipant" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40">
+            <option value="">All Participants</option>
+          </select>
+          <input id="filterDate" type="date" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+        </div>
+      </div>
+
+      <!-- Filtered Summary Bar -->
+      <div class="flex items-center justify-between px-1 text-xs sm:text-sm text-slate-600">
+        <span id="filteredCountText">Showing 0 expenses</span>
+        <span id="filteredTotalText" class="font-bold text-slate-900">Total: ₹0</span>
+      </div>
+
+      <!-- Expense List -->
+      <div id="expenseListContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: BALANCES, SHARED POOL & SETTLEMENT HISTORY -->
+    <section id="tab-settlements" class="tab-panel hidden space-y-5">
+      <!-- Traveler Settlement Overview -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Traveler Settlement Overview</h2>
+            <p id="settlementOverviewSub" class="text-xs text-slate-500">Total paid (incl. pool deposits) vs. total share</p>
+          </div>
+          <button id="openSettleFromDashBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-full transition">
+            <i data-lucide="handshake" class="w-3.5 h-3.5"></i>
+            Settle Up
+          </button>
+        </div>
+        <div id="travelerOverviewBody" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Shared Trip Pool (Kitty) -->
+        <div id="sharedPoolCard" class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                  <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                </span>
+                Shared Trip Pool (Kitty)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Upfront deposits used to pay shared expenses; automatically factored into settlements.</p>
+            </div>
+            <button id="addPoolDepositBtn" type="button" class="px-3 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl whitespace-nowrap">
+              + Add Deposit
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div>
+              <div class="text-[11px] text-slate-500 font-medium">Total Deposited</div>
+              <div id="poolTotalDeposited" class="text-sm sm:text-base font-bold text-slate-900">₹0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-500 font-medium">Spent from Pool</div>
+              <div id="poolTotalSpent" class="text-sm sm:text-base font-bold text-rose-600">₹0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-500 font-medium">Pool Remaining</div>
+              <div id="poolRemaining" class="text-sm sm:text-base font-bold text-teal-600">₹0</div>
+            </div>
+          </div>
+
+          <div id="poolDepositsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Recorded Repayments / Partial Settlements -->
+        <div id="repaymentsCard" class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="handshake" class="w-4 h-4"></i>
+                </span>
+                Recorded Repayments
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Log UPI, cash, or bank transfers without altering expense history.</p>
+            </div>
+            <button id="addSettlementBtn" type="button" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl whitespace-nowrap">
+              + Record Payment
+            </button>
+          </div>
+
+          <div id="settlementHistoryList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Activity & Audit Log -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="history" class="w-4 h-4"></i>
+              </span>
+              Activity & Audit Log
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Timestamped record of who added, edited, or settled items</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-500 font-medium">Acting as:</span>
+            <select id="activeUserSelect" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40"></select>
+          </div>
+        </div>
+        <div id="activityLogList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TRIP SETTINGS, TRAVELER ROSTER & BUDGETS -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- General Trip & Currency Settings -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+          <h2 class="text-base font-bold text-slate-900">Trip & Currency Settings</h2>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Trip Name</label>
+              <input id="settingTripName" type="text" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Base Currency</label>
+                <select id="settingBaseCurrency" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40">
+                  <option value="INR">INR (₹) — Indian Rupee</option>
+                  <option value="USD">USD ($) — US Dollar</option>
+                  <option value="EUR">EUR (€) — Euro</option>
+                  <option value="GBP">GBP (£) — British Pound</option>
+                  <option value="AED">AED (د.إ) — UAE Dirham</option>
+                  <option value="THB">THB (฿) — Thai Baht</option>
+                  <option value="JPY">JPY (¥) — Japanese Yen</option>
+                  <option value="SGD">SGD (S$) — Singapore Dollar</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Overall Trip Budget (Optional)</label>
+                <input id="settingOverallBudget" type="number" min="0" step="100" placeholder="e.g. 60000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Start Date</label>
+                <input id="settingStartDate" type="date" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">End Date</label>
+                <input id="settingEndDate" type="date" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+              </div>
+            </div>
+            <div id="sharedPoolToggleRow" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-slate-800">Shared Trip Pool (Kitty)</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-200/70 dark:bg-zinc-800 text-slate-600">Admin only</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Allow upfront group deposits and paying bills from a shared kitty.</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="settingSharedPoolEnabled" type="checkbox" class="sr-only peer" />
+                <div class="w-10 h-6 bg-slate-300 dark:bg-zinc-700 rounded-full peer peer-checked:bg-[#007AFF] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4 peer-disabled:opacity-50"></div>
+              </label>
+            </div>
+            <div class="pt-2 flex flex-wrap items-center gap-2">
+              <button id="saveTripSettingsBtn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-xl transition">Save Settings</button>
+              <button id="resetBlankTripBtn" type="button" class="px-3.5 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition">Reset Trip (Clear All Data)</button>
+              <button id="loadDemoTripBtn" type="button" class="px-3.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Load Sample Trip</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Traveler Roster & Mobile Onboarding -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Travelers & Mobile Onboarding</h2>
+              <p class="text-xs text-slate-500">Onboard travelers by mobile number. Only the trip Admin can delete records.</p>
+            </div>
+            <span id="settingsRolePill" class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-700 shrink-0">Admin</span>
+          </div>
+
+          <!-- Sign in / Switch Identity by Mobile Number -->
+          <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+            <span class="text-xs font-medium text-slate-600">Your Mobile:</span>
+            <input id="myPhoneLoginInput" type="tel" inputmode="tel" placeholder="Enter 10-digit mobile" class="flex-1 min-w-[130px] px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-md focus:outline-none" />
+            <button id="myPhoneLoginBtn" type="button" class="px-2.5 py-1 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-md transition">Verify</button>
+          </div>
+
+          <form id="addTravelerForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="newTravelerName" type="text" required placeholder="Name (e.g. Rohan)" class="sm:col-span-5 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none" />
+            <input id="newTravelerPhone" type="tel" inputmode="tel" required placeholder="Mobile (e.g. 9876543215)" class="sm:col-span-5 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none" />
+            <button type="submit" class="sm:col-span-2 px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition">Onboard</button>
+          </form>
+          <div id="travelerRosterList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Category Budget Targets -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Per-Category Budget Targets</h2>
+            <p class="text-xs text-slate-500">Leave blank or 0 for categories without a cap</p>
+          </div>
+          <button id="saveCategoryBudgetsBtn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-xl transition">Save Targets</button>
+        </div>
+        <div id="categoryBudgetInputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Progressive Bottom Edge Scrim (iOS 26 HIG) -->
+  <div class="bottom-edge-scrim fixed bottom-0 inset-x-0 h-24 z-30 pointer-events-none"></div>
+
+  <!-- Apple iOS 26 Liquid Glass Tab Bar + Separated Glass Action Circle -->
+  <div class="fixed bottom-4 inset-x-0 z-40 px-4 pointer-events-none">
+    <div class="max-w-md mx-auto flex items-center justify-center gap-2.5">
+      <nav aria-label="Primary Navigation" class="liquid-glass pointer-events-auto flex-1 rounded-full p-1.5 grid grid-cols-4 items-center gap-0.5">
+        <button type="button" data-tab="dashboard" class="nav-tab liquid-tab active flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-full font-semibold transition active:scale-95">
+          <i data-lucide="home" class="w-[19px] h-[19px]"></i>
+          <span class="text-[10px] leading-none">Home</span>
+        </button>
+        <button type="button" data-tab="expenses" class="nav-tab liquid-tab relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-full text-slate-600 hover:text-slate-900 font-medium transition active:scale-95">
+          <div class="relative">
+            <i data-lucide="receipt" class="w-[19px] h-[19px]"></i>
+            <span id="navExpenseBadge" class="absolute -top-1.5 -right-2.5 px-1 min-w-[14px] h-[14px] flex items-center justify-center text-[9px] rounded-full bg-[#FF3B30] text-white font-bold">0</span>
+          </div>
+          <span class="text-[10px] leading-none">Bills</span>
+        </button>
+        <button type="button" data-tab="settlements" class="nav-tab liquid-tab flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-full text-slate-600 hover:text-slate-900 font-medium transition active:scale-95">
+          <i data-lucide="arrow-left-right" class="w-[19px] h-[19px]"></i>
+          <span class="text-[10px] leading-none">Balances</span>
+        </button>
+        <button type="button" data-tab="settings" class="nav-tab liquid-tab flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-full text-slate-600 hover:text-slate-900 font-medium transition active:scale-95">
+          <i data-lucide="sliders-horizontal" class="w-[19px] h-[19px]"></i>
+          <span class="text-[10px] leading-none">Settings</span>
+        </button>
+      </nav>
+
+      <button id="mobileFabAddBtn" type="button" aria-label="Add Expense" title="Add Expense" class="liquid-glass pointer-events-auto w-[54px] h-[54px] rounded-full text-[#007AFF] hover:scale-105 active:scale-92 flex items-center justify-center shrink-0 transition">
+        <i data-lucide="plus" class="w-6 h-6 stroke-[2.25]"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT EXPENSE -->
+  <div id="expenseModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col animate-fade-up">
+      <div class="sm:hidden w-10 h-1 bg-slate-300 rounded-full mx-auto mt-2.5 shrink-0"></div>
+      <div class="px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 id="expenseModalTitle" class="text-lg font-bold text-slate-900">Add Expense</h3>
+        <button id="closeExpenseModalBtn" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="expenseForm" class="p-5 overflow-y-auto space-y-5 flex-1">
+        <input type="hidden" id="expId" />
+
+        <!-- Receipt Upload + Smart Auto-fill -->
+        <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="receiptPreviewBox" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+              <i data-lucide="camera" class="w-5 h-5 text-slate-400"></i>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-700">Receipt / Bill Attachment</div>
+              <div id="receiptStatusText" class="text-[11px] text-slate-500">Snap or upload a bill image to attach</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <label class="flex-1 sm:flex-initial text-center cursor-pointer px-3 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+              Upload / Snap
+              <input id="receiptFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <button id="removeReceiptBtn" type="button" class="hidden px-2.5 py-1.5 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg">Remove</button>
+          </div>
+        </div>
+
+        <!-- Core Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input id="expDate" type="date" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+            <select id="expCategory" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Description / Merchant</label>
+          <input id="expDescription" type="text" required placeholder="e.g. Dhordo Tent City Dinner, Innova Fuel" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+        </div>
+
+        <!-- Amount + Multi-Currency -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount</label>
+            <input id="expAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00" class="w-full px-3 py-2 text-base font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Currency</label>
+            <select id="expCurrency" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40">
+              <option value="INR">INR (₹)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="AED">AED</option>
+              <option value="THB">THB (฿)</option>
+              <option value="JPY">JPY (¥)</option>
+              <option value="SGD">SGD (S$)</option>
+            </select>
+          </div>
+          <div id="fxRateWrap" class="hidden sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">
+              Rate to <span id="fxTargetLabel">INR</span>
+              <span id="fxSourceHint" class="text-[10px] font-normal text-indigo-600 ml-1">(auto)</span>
+            </label>
+            <input id="expFxRate" type="number" min="0.0001" step="0.0001" class="w-full px-3 py-2 text-sm bg-amber-50 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div id="convertedPreviewBox" class="hidden text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-2 rounded-xl flex items-center justify-between">
+          <span>Converted Base Amount:</span>
+          <span id="convertedBaseAmountText" class="font-bold">₹0.00</span>
+        </div>
+
+        <!-- Paid By (Single / Multiple / Shared Pool) -->
+        <div class="border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Paid By</span>
+            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-medium">
+              <button type="button" data-payer-mode="single" class="payer-mode-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-xs">Single Payer</button>
+              <button type="button" data-payer-mode="multi" class="payer-mode-btn px-2.5 py-1 rounded-lg text-slate-600">Multiple Payers</button>
+              <button type="button" data-payer-mode="pool" class="payer-mode-btn px-2.5 py-1 rounded-lg text-slate-600">Shared Pool</button>
+            </div>
+          </div>
+
+          <div id="payerSingleBox">
+            <select id="singlePayerSelect" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40"></select>
+          </div>
+
+          <div id="payerMultiBox" class="hidden space-y-2">
+            <div id="multiPayerInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div id="multiPayerValidation" class="text-xs font-medium text-slate-500"></div>
+          </div>
+
+          <div id="payerPoolBox" class="hidden text-xs text-teal-700 bg-teal-50 px-3 py-2 rounded-xl">
+            Paid directly from the <strong>Shared Trip Pool (Kitty)</strong>. Current pool balance: <strong id="modalPoolAvailable">₹0</strong>.
+          </div>
+        </div>
+
+        <!-- Split Between (Equal / Exact / % / Shares) -->
+        <div class="border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Split Between</span>
+            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-medium">
+              <button type="button" data-split-mode="equal" class="split-mode-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-xs">Equal</button>
+              <button type="button" data-split-mode="exact" class="split-mode-btn px-2.5 py-1 rounded-lg text-slate-600">Exact</button>
+              <button type="button" data-split-mode="percent" class="split-mode-btn px-2.5 py-1 rounded-lg text-slate-600">%</button>
+              <button type="button" data-split-mode="shares" class="split-mode-btn px-2.5 py-1 rounded-lg text-slate-600">Shares</button>
+            </div>
+          </div>
+
+          <!-- Equal Split Chips -->
+          <div id="splitEqualBox" class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span id="equalSplitReadout" class="font-medium text-slate-600">0 selected • ₹0.00 / person</span>
+              <div class="flex gap-2">
+                <button id="selectAllParticipantsBtn" type="button" class="text-indigo-600 font-semibold hover:underline">Select All</button>
+                <button id="clearParticipantsBtn" type="button" class="text-slate-500 hover:underline">Clear</button>
+              </div>
+            </div>
+            <div id="equalParticipantChips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Custom Split Inputs (Exact / % / Shares) -->
+          <div id="splitCustomBox" class="hidden space-y-2">
+            <div id="customSplitRows" class="space-y-2"></div>
+            <div id="customSplitValidation" class="text-xs font-semibold pt-1"></div>
+          </div>
+        </div>
+
+        <div id="expenseFormError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl"></div>
+      </form>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-slate-50/70 rounded-b-2xl">
+        <button id="deleteExpenseInModalBtn" type="button" class="hidden px-3.5 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl">Delete</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="cancelExpenseModalBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl">Cancel</button>
+          <button id="saveExpenseBtn" type="submit" form="expenseForm" class="px-5 py-2 text-sm font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-xl shadow-sm">Save Expense</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SETTLE UP / RECORD REPAYMENT -->
+  <div id="settleModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl animate-fade-up">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Record Repayment</h3>
+        <button id="closeSettleModalBtn" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="settleForm" class="p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">From (Payer)</label>
+            <select id="settleFrom" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">To (Recipient)</label>
+            <select id="settleTo" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount</label>
+            <input id="settleAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input id="settleDate" type="date" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Method</label>
+            <select id="settleMethod" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Note (Optional)</label>
+            <input id="settleNote" type="text" placeholder="e.g. GPay partial" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="cancelSettleModalBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Record Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: POOL DEPOSIT -->
+  <div id="poolModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl animate-fade-up">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Add Shared Pool Deposit</h3>
+        <button id="closePoolModalBtn" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="poolForm" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Traveler</label>
+          <select id="poolTraveler" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Deposit Amount</label>
+            <input id="poolAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input id="poolDate" type="date" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Note (Optional)</label>
+          <input id="poolNote" type="text" placeholder="e.g. Initial kitty contribution" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="cancelPoolModalBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">Add to Pool</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SHARE, COLLABORATE & EXPORT -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col animate-fade-up">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Share, Sync & Export</h3>
+        <button id="closeShareModalBtn" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- WhatsApp / Group Chat Summary -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">Group Chat Settlement Summary</h4>
+            <button id="copySettlementSummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-lg">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              Copy for WhatsApp
+            </button>
+          </div>
+          <pre id="settlementSummaryPreview" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 whitespace-pre-wrap font-mono text-slate-700 max-h-44 overflow-y-auto"></pre>
+        </div>
+
+        <!-- Export & Import -->
+        <div class="space-y-2">
+          <h4 class="text-sm font-bold text-slate-900">Export & Backup</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="exportCsvBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              Export CSV
+            </button>
+            <button id="exportJsonBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">
+              <i data-lucide="file-json" class="w-4 h-4"></i>
+              Export JSON
+            </button>
+            <label class="cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Import JSON
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Vercel Postgres Cloud Room Sync -->
+        <div class="space-y-2 border-t border-slate-100 pt-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">Live Cloud Room (Vercel Postgres)</h4>
+            <span id="cloudStatusPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Local Mode</span>
+          </div>
+          <p class="text-xs text-slate-500">When hosted on Vercel with Postgres, enter a Room ID and share the room link so everyone's phone syncs in real time.</p>
+          <div class="flex gap-2">
+            <input id="cloudRoomIdInput" type="text" placeholder="e.g. rann-kutch-2026" class="flex-1 px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl text-slate-800" />
+            <button id="joinSyncRoomBtn" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-xl">Sync Room</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="cloudRoomLinkInput" type="text" readonly class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-600" />
+            <button id="copyCloudRoomLinkBtn" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-xl">Copy Room Link</button>
+          </div>
+        </div>
+
+        <!-- Shareable Trip Snapshot Link -->
+        <div class="space-y-2 border-t border-slate-100 pt-4">
+          <h4 class="text-sm font-bold text-slate-900">Offline Snapshot Link</h4>
+          <p class="text-xs text-slate-500">Encodes a one-way snapshot into the URL hash for offline sharing without a database.</p>
+          <div class="flex gap-2">
+            <input id="shareLinkInput" type="text" readonly class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-600" />
+            <button id="copyShareLinkBtn" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-slate-700 hover:bg-slate-800 rounded-xl">Copy Snapshot</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: RECEIPT LIGHTBOX -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <span id="receiptModalTitle" class="text-sm font-bold text-slate-900">Receipt Attachment</span>
+        <button id="closeReceiptModalBtn" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 bg-slate-900 flex items-center justify-center max-h-[75vh] overflow-auto">
+        <img id="receiptModalImg" src="" alt="Receipt" class="max-w-full h-auto rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CONFIRM RESET TRIP -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4 animate-fade-up">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Reset Trip & Clear All Data?</h3>
+          <p class="text-xs text-slate-500 mt-1">This will permanently erase all expenses, pool deposits, settlements, and budgets from your browser storage and start a fresh blank trip.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Yes, Clear Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: CREATE NEW TRIP (ADMIN SETUP) -->
+  <div id="createTripModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl animate-fade-up">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Create New Trip</h3>
+          <p class="text-xs text-slate-500">You'll be set as the Trip Admin with delete permissions.</p>
+        </div>
+        <button id="closeCreateTripModalBtn" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="createTripForm" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Trip Name</label>
+          <input id="newTripNameInput" type="text" required placeholder="e.g. Goa Weekend 2027" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Your Name (Admin)</label>
+            <input id="newTripAdminName" type="text" required placeholder="e.g. Jayesh" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Your Mobile Number</label>
+            <input id="newTripAdminPhone" type="tel" inputmode="tel" required placeholder="10-digit mobile" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Base Currency</label>
+          <select id="newTripCurrency" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg">
+            <option value="INR">INR (₹)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="AED">AED</option>
+          </select>
+        </div>
+        <label class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold text-slate-800">Enable Shared Pool (Kitty)</div>
+            <div class="text-[11px] text-slate-500">You can change this anytime in Settings</div>
+          </div>
+          <input id="newTripSharedPool" type="checkbox" checked class="w-4 h-4 accent-[#007AFF] rounded" />
+        </label>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="cancelCreateTripBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg">Create Trip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[60] space-y-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tripsplit_state_v1';
+
+      const CATEGORIES = [
+        { id: 'Accommodation', color: '#3B82F6', bg: 'bg-indigo-50', text: 'text-indigo-700', icon: 'bed-double' },
+        { id: 'Food & Dining', color: '#D97706', bg: 'bg-amber-50', text: 'text-amber-700', icon: 'utensils' },
+        { id: 'Transportation', color: '#0D9488', bg: 'bg-teal-50', text: 'text-teal-700', icon: 'car' },
+        { id: 'Activities', color: '#E11D48', bg: 'bg-rose-50', text: 'text-rose-700', icon: 'ticket' },
+        { id: 'Groceries', color: '#059669', bg: 'bg-emerald-50', text: 'text-emerald-700', icon: 'shopping-basket' },
+        { id: 'Shopping', color: '#6366F1', bg: 'bg-indigo-50', text: 'text-indigo-700', icon: 'shopping-bag' },
+        { id: 'Other', color: '#64748B', bg: 'bg-slate-100', text: 'text-slate-700', icon: 'more-horizontal' }
+      ];
+
+      const CURRENCIES = {
+        INR: { symbol: '₹', rateToUSD: 84.5 },
+        USD: { symbol: '$', rateToUSD: 1.0 },
+        EUR: { symbol: '€', rateToUSD: 0.92 },
+        GBP: { symbol: '£', rateToUSD: 0.79 },
+        AED: { symbol: 'د.إ', rateToUSD: 3.67 },
+        THB: { symbol: '฿', rateToUSD: 34.2 },
+        JPY: { symbol: '¥', rateToUSD: 152.0 },
+        SGD: { symbol: 'S$', rateToUSD: 1.34 }
+      };
+
+      function getDefaultDemoState() {
+        return {
+          tripName: 'Rann of Kutch with Dholavira',
+          adminPhone: '9876543210',
+          sharedPoolEnabled: true,
+          baseCurrency: 'INR',
+          overallBudget: 65000,
+          startDate: '2026-12-10',
+          endDate: '2026-12-14',
+          categoryBudgets: {
+            'Accommodation': 25000,
+            'Food & Dining': 12000,
+            'Transportation': 15000,
+            'Activities': 6000,
+            'Groceries': 3000,
+            'Shopping': 3000,
+            'Other': 1000
+          },
+          travelers: [
+            { id: 't1', name: 'Jayesh', phone: '9876543210', upiId: 'jayesh@okicici' },
+            { id: 't2', name: 'Samarth P', phone: '9876543211', upiId: 'samarth@okaxis' },
+            { id: 't3', name: 'Aarav', phone: '9876543212', upiId: 'aarav@ybl' },
+            { id: 't4', name: 'Priya', phone: '9876543213', upiId: '' },
+            { id: 't5', name: 'Meera', phone: '9876543214', upiId: '' }
+          ],
+          poolDeposits: [
+            { id: 'p1', travelerId: 't1', amount: 3000, date: '2026-12-10', note: 'Initial kitty' },
+            { id: 'p2', travelerId: 't2', amount: 3000, date: '2026-12-10', note: 'Initial kitty' },
+            { id: 'p3', travelerId: 't3', amount: 3000, date: '2026-12-10', note: 'Initial kitty' },
+            { id: 'p4', travelerId: 't4', amount: 3000, date: '2026-12-10', note: 'Initial kitty' },
+            { id: 'p5', travelerId: 't5', amount: 3000, date: '2026-12-10', note: 'Initial kitty' }
+          ],
+          expenses: [
+            {
+              id: 'e1',
+              date: '2026-12-10',
+              category: 'Transportation',
+              description: 'Innova Crysta 5-Day Booking Advance + Fuel',
+              amount: 12500,
+              currency: 'INR',
+              fxRate: 1,
+              baseAmount: 12500,
+              paidByPool: false,
+              payers: [{ travelerId: 't1', amount: 12500 }],
+              splitMode: 'equal',
+              splits: [
+                { travelerId: 't1', amount: 2500 },
+                { travelerId: 't2', amount: 2500 },
+                { travelerId: 't3', amount: 2500 },
+                { travelerId: 't4', amount: 2500 },
+                { travelerId: 't5', amount: 2500 }
+              ],
+              receiptData: null
+            },
+            {
+              id: 'e2',
+              date: '2026-12-11',
+              category: 'Accommodation',
+              description: 'Dhordo Bhunga Cottages (2 Nights)',
+              amount: 19000,
+              currency: 'INR',
+              fxRate: 1,
+              baseAmount: 19000,
+              paidByPool: false,
+              payers: [
+                { travelerId: 't1', amount: 12000 },
+                { travelerId: 't3', amount: 7000 }
+              ],
+              splitMode: 'shares',
+              splits: [
+                { travelerId: 't1', amount: 3166.67, weight: 1 },
+                { travelerId: 't2', amount: 3166.67, weight: 1 },
+                { travelerId: 't3', amount: 3166.67, weight: 1 },
+                { travelerId: 't4', amount: 4750.00, weight: 1.5 },
+                { travelerId: 't5', amount: 4749.99, weight: 1.5 }
+              ],
+              receiptData: null
+            },
+            {
+              id: 'e3',
+              date: '2026-12-11',
+              category: 'Food & Dining',
+              description: 'Kutchi Thali & Dabeli Lunch at Bhuj',
+              amount: 2450,
+              currency: 'INR',
+              fxRate: 1,
+              baseAmount: 2450,
+              paidByPool: true,
+              payers: [],
+              splitMode: 'equal',
+              splits: [
+                { travelerId: 't1', amount: 490 },
+                { travelerId: 't2', amount: 490 },
+                { travelerId: 't3', amount: 490 },
+                { travelerId: 't4', amount: 490 },
+                { travelerId: 't5', amount: 490 }
+              ],
+              receiptData: null
+            },
+            {
+              id: 'e4',
+              date: '2026-12-12',
+              category: 'Activities',
+              description: 'White Rann Entry Permits & Sunset Camel Ride',
+              amount: 3200,
+              currency: 'INR',
+              fxRate: 1,
+              baseAmount: 3200,
+              paidByPool: true,
+              payers: [],
+              splitMode: 'equal',
+              splits: [
+                { travelerId: 't1', amount: 640 },
+                { travelerId: 't2', amount: 640 },
+                { travelerId: 't3', amount: 640 },
+                { travelerId: 't4', amount: 640 },
+                { travelerId: 't5', amount: 640 }
+              ],
+              receiptData: null
+            },
+            {
+              id: 'e5',
+              date: '2026-12-12',
+              category: 'Groceries',
+              description: 'Water Cases, Dry Snacks & Road Trip Coffee',
+              amount: 1380,
+              currency: 'INR',
+              fxRate: 1,
+              baseAmount: 1380,
+              paidByPool: true,
+              payers: [],
+              splitMode: 'equal',
+              splits: [
+                { travelerId: 't1', amount: 276 },
+                { travelerId: 't2', amount: 276 },
+                { travelerId: 't3', amount: 276 },
+                { travelerId: 't4', amount: 276 },
+                { travelerId: 't5', amount: 276 }
+              ],
+              receiptData: null
+            },
+            {
+              id: 'e6',
+              date: '2026-12-13',
+              category: 'Accommodation',
+              description: 'Dholavira Heritage Resort (1 Night)',
+              amount: 6400,
+              currency: 'INR',
+              fxRate: 1,
+              baseAmount: 6400,
+              paidByPool: false,
+              payers: [{ travelerId: 't4', amount: 6400 }],
+              splitMode: 'equal',
+              splits: [
+                { travelerId: 't1', amount: 1280 },
+                { travelerId: 't2', amount: 1280 },
+                { travelerId: 't3', amount: 1280 },
+                { travelerId: 't4', amount: 1280 },
+                { travelerId: 't5', amount: 1280 }
+              ],
+              receiptData: null
+            },
+            {
+              id: 'e7',
+              date: '2026-12-13',
+              category: 'Shopping',
+              description: 'Bhujodi Handloom Shawls (Priya & Meera)',
+              amount: 3400,
+              currency: 'INR',
+              fxRate: 1,
+              baseAmount: 3400,
+              paidByPool: false,
+              payers: [{ travelerId: 't1', amount: 3400 }],
+              splitMode: 'exact',
+              splits: [
+                { travelerId: 't4', amount: 1800 },
+                { travelerId: 't5', amount: 1600 }
+              ],
+              receiptData: null
+            },
+            {
+              id: 'e8',
+              date: '2026-12-14',
+              category: 'Food & Dining',
+              description: 'Highway Dhaba Farewell Dinner',
+              amount: 3150,
+              currency: 'INR',
+              fxRate: 1,
+              baseAmount: 3150,
+              paidByPool: true,
+              payers: [],
+              splitMode: 'equal',
+              splits: [
+                { travelerId: 't1', amount: 630 },
+                { travelerId: 't2', amount: 630 },
+                { travelerId: 't3', amount: 630 },
+                { travelerId: 't4', amount: 630 },
+                { travelerId: 't5', amount: 630 }
+              ],
+              receiptData: null
+            }
+          ],
+          settlements: [
+            {
+              id: 's1',
+              fromId: 't5',
+              toId: 't1',
+              amount: 2000,
+              date: '2026-12-13',
+              method: 'UPI',
+              note: 'GPay partial settle'
+            }
+          ],
+          activityLog: [
+            { id: 'a1', timestamp: '2026-12-13T18:40:00', actor: 'Meera', action: 'Settled', detail: 'Paid ₹2,000.00 to Jayesh via UPI' },
+            { id: 'a2', timestamp: '2026-12-13T16:15:00', actor: 'Jayesh', action: 'Added Expense', detail: 'Bhujodi Handloom Shawls (₹3,400.00)' },
+            { id: 'a3', timestamp: '2026-12-11T20:10:00', actor: 'Jayesh', action: 'Added Expense', detail: 'Dhordo Bhunga Cottages (₹19,000.00)' }
+          ]
+        };
+      }
+
+      const ALL_TRIPS_KEY = 'tripsplit_all_trips_v1';
+      const ACTIVE_TRIP_ID_KEY = 'tripsplit_active_trip_id_v1';
+      const PENDING_QUEUE_KEY = 'tripsplit_pending_sync_v1';
+      const ACTIVE_USER_KEY = 'tripsplit_active_user_v1';
+
+      let tripsStore = loadTripsStore();
+      let activeTripKey = loadActiveTripKey();
+      let state = tripsStore[activeTripKey];
+      const ACTIVE_PHONE_KEY = 'tripsplit_active_phone_v1';
+      let activeActorPhone = loadInitialActorPhone();
+      let activeActorName = loadActiveActorName();
+
+      function normalizePhone(phone) {
+        return String(phone || '').replace(/[^\d]/g, '').slice(-10);
+      }
+
+      function loadInitialActorPhone() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const fromUrl = normalizePhone(params.get('phone'));
+          if (fromUrl) {
+            try { localStorage.setItem(ACTIVE_PHONE_KEY, fromUrl); } catch (e) {}
+            return fromUrl;
+          }
+          const saved = normalizePhone(localStorage.getItem(ACTIVE_PHONE_KEY));
+          if (saved) return saved;
+        } catch (e) {}
+        return (state && state.adminPhone) ? normalizePhone(state.adminPhone) : '';
+      }
+
+      function isSharedPoolEnabled() {
+        return !state || state.sharedPoolEnabled !== false;
+      }
+
+      function isCurrentUserAdmin() {
+        if (!state || !state.adminPhone) return true;
+        return normalizePhone(activeActorPhone) === normalizePhone(state.adminPhone);
+      }
+
+      function isTravelerAdmin(t) {
+        if (!state || !state.adminPhone || !t || !t.phone) return false;
+        return normalizePhone(t.phone) === normalizePhone(state.adminPhone);
+      }
+
+      function syncActorFromPhone(phone) {
+        const clean = normalizePhone(phone);
+        activeActorPhone = clean;
+        try { localStorage.setItem(ACTIVE_PHONE_KEY, clean); } catch (e) {}
+        const match = state && state.travelers && state.travelers.find(t => normalizePhone(t.phone) === clean);
+        if (match) {
+          activeActorName = match.name;
+          try { localStorage.setItem(ACTIVE_USER_KEY, activeActorName); } catch (e) {}
+        }
+      }
+
+      function loadTripsStore() {
+        try {
+          const raw = localStorage.getItem(ALL_TRIPS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+              return parsed;
+            }
+          }
+          // Migrate single trip if present
+          const legacy = localStorage.getItem(STORAGE_KEY);
+          if (legacy) {
+            const parsedLegacy = JSON.parse(legacy);
+            if (parsedLegacy && Array.isArray(parsedLegacy.travelers)) {
+              return { 'rann-kutch-2026': parsedLegacy };
+            }
+          }
+        } catch (e) {}
+        return { 'rann-kutch-2026': getDefaultDemoState() };
+      }
+
+      function loadActiveTripKey() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const fromUrl = (params.get('room') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+          if (fromUrl) {
+            if (!tripsStore[fromUrl]) {
+              tripsStore[fromUrl] = {
+                tripName: fromUrl.replace(/[-_]+/g, ' '),
+                baseCurrency: 'INR',
+                overallBudget: 0,
+                startDate: new Date().toISOString().slice(0, 10),
+                endDate: '',
+                categoryBudgets: {},
+                travelers: [{ id: 't1', name: 'Traveler 1', upiId: '' }, { id: 't2', name: 'Traveler 2', upiId: '' }],
+                poolDeposits: [],
+                expenses: [],
+                settlements: [],
+                activityLog: []
+              };
+            }
+            return fromUrl;
+          }
+          const savedId = localStorage.getItem(ACTIVE_TRIP_ID_KEY);
+          if (savedId && tripsStore[savedId]) return savedId;
+        } catch (e) {}
+        return Object.keys(tripsStore)[0];
+      }
+
+      function loadActiveActorName() {
+        if (activeActorPhone && state && Array.isArray(state.travelers)) {
+          const m = state.travelers.find(t => normalizePhone(t.phone) === activeActorPhone);
+          if (m) return m.name;
+        }
+        try {
+          const saved = localStorage.getItem(ACTIVE_USER_KEY);
+          if (saved) return saved;
+        } catch (e) {}
+        return (state && state.travelers && state.travelers[0]) ? state.travelers[0].name : 'Traveler';
+      }
+
+      // Check URL hash snapshot override
+      (function applyHashSnapshotIfPresent() {
+        try {
+          if (window.location.hash && window.location.hash.startsWith('#trip=')) {
+            const encoded = window.location.hash.slice(6);
+            const jsonStr = decodeURIComponent(escape(atob(encoded)));
+            const parsed = JSON.parse(jsonStr);
+            if (parsed && Array.isArray(parsed.travelers) && Array.isArray(parsed.expenses)) {
+              state = parsed;
+              tripsStore[activeTripKey] = state;
+            }
+          }
+        } catch (e) {}
+      })();
+
+      function logActivity(action, detail) {
+        if (!Array.isArray(state.activityLog)) state.activityLog = [];
+        const actor = activeActorName || (state.travelers[0] ? state.travelers[0].name : 'Traveler');
+        state.activityLog.unshift({
+          id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: new Date().toISOString(),
+          actor,
+          action,
+          detail
+        });
+        if (state.activityLog.length > 100) state.activityLog = state.activityLog.slice(0, 100);
+      }
+      let activeTab = 'dashboard';
+      let categoryChartInstance = null;
+      let dailyChartInstance = null;
+
+      // Modal temp state for expense editing
+      let modalPayerMode = 'single';
+      let modalSplitMode = 'equal';
+      let modalSelectedParticipants = new Set();
+      let modalReceiptData = null;
+
+      function loadInitialState() {
+        // 1. Check URL hash for shared trip snapshot
+        try {
+          if (window.location.hash && window.location.hash.startsWith('#trip=')) {
+            const encoded = window.location.hash.slice(6);
+            const jsonStr = decodeURIComponent(escape(atob(encoded)));
+            const parsed = JSON.parse(jsonStr);
+            if (parsed && Array.isArray(parsed.travelers) && Array.isArray(parsed.expenses)) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // Ignore malformed hash
+        }
+        // 2. Check localStorage
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.travelers)) return parsed;
+          }
+        } catch (e) {
+          // localStorage unavailable
+        }
+        return getDefaultDemoState();
+      }
+
+      const ROOM_STORAGE_KEY = 'tripsplit_room_id_v1';
+      let cloudRoomId = activeTripKey;
+      let cloudSyncEnabled = false;
+      let lastCloudUpdatedAt = null;
+
+      function getPendingQueue() {
+        try {
+          return JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || '[]');
+        } catch (e) { return []; }
+      }
+
+      function setPendingQueue(arr) {
+        try { localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(arr)); } catch (e) {}
+      }
+
+      function markRoomPending(roomId) {
+        const q = getPendingQueue();
+        if (!q.includes(roomId)) {
+          q.push(roomId);
+          setPendingQueue(q);
+        }
+      }
+
+      function clearRoomPending(roomId) {
+        setPendingQueue(getPendingQueue().filter(x => x !== roomId));
+      }
+
+      function canUseVercelApi() {
+        try {
+          const isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+          return (window.location.protocol === 'https:' || isLocalDev) && window.location.origin !== 'null' && !window.location.hostname.includes('usercontent');
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function updateSyncBadge(modeText, isCloud = false) {
+        const badge = document.getElementById('syncBadge');
+        const pill = document.getElementById('cloudStatusPill');
+        if (badge) {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isCloud ? 'bg-indigo-500' : 'bg-emerald-500'}"></span> ${modeText}`;
+          badge.className = `inline-flex items-center gap-1 font-medium ${isCloud ? 'text-indigo-600' : 'text-emerald-600'}`;
+        }
+        if (pill) {
+          pill.textContent = modeText;
+          pill.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${isCloud ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600'}`;
+        }
+      }
+
+      async function pullFromCloud(silent = true) {
+        if (!canUseVercelApi() || !cloudRoomId) return false;
+        try {
+          const res = await fetch(`/api/trips/${encodeURIComponent(cloudRoomId)}`, { cache: 'no-store' });
+          if (res.status === 404) {
+            cloudSyncEnabled = true;
+            await pushToCloud();
+            return true;
+          }
+          if (!res.ok) return false;
+          const json = await res.json();
+          if (json && json.data && Array.isArray(json.data.travelers)) {
+            cloudSyncEnabled = true;
+            if (json.updatedAt && json.updatedAt !== lastCloudUpdatedAt) {
+              lastCloudUpdatedAt = json.updatedAt;
+              state = json.data;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+              renderAll();
+              if (!silent) showToast('Synced latest trip data from cloud');
+            }
+            updateSyncBadge(`Cloud Sync (${cloudRoomId})`, true);
+            return true;
+          }
+        } catch (e) {
+          // Fallback silently to localStorage
+        }
+        return false;
+      }
+
+      async function pushToCloud(roomId = cloudRoomId, payloadState = state) {
+        if (!canUseVercelApi() || !roomId) return false;
+        try {
+          const res = await fetch(`/api/trips/${encodeURIComponent(roomId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'x-actor-phone': activeActorPhone || '' },
+            body: JSON.stringify({ data: payloadState })
+          });
+          if (res.ok) {
+            const json = await res.json();
+            cloudSyncEnabled = true;
+            if (roomId === cloudRoomId) {
+              lastCloudUpdatedAt = json.updatedAt || null;
+              updateSyncBadge(`Cloud Sync (${cloudRoomId})`, true);
+            }
+            clearRoomPending(roomId);
+            return true;
+          }
+        } catch (e) {}
+        markRoomPending(roomId);
+        updateSyncBadge('Offline Queue (Pending)', false);
+        return false;
+      }
+
+      async function flushPendingSyncQueue() {
+        if (!canUseVercelApi() || !navigator.onLine) return;
+        const q = getPendingQueue();
+        if (q.length === 0) return;
+        for (const rId of q) {
+          if (tripsStore[rId]) {
+            await pushToCloud(rId, tripsStore[rId]);
+          } else {
+            clearRoomPending(rId);
+          }
+        }
+        showToast('Offline changes synced to cloud', 'info');
+      }
+
+      function persistState() {
+        tripsStore[activeTripKey] = state;
+        try {
+          localStorage.setItem(ALL_TRIPS_KEY, JSON.stringify(tripsStore));
+          localStorage.setItem(ACTIVE_TRIP_ID_KEY, activeTripKey);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (canUseVercelApi() && cloudRoomId) {
+          if (navigator.onLine) {
+            pushToCloud(cloudRoomId, state);
+          } else {
+            markRoomPending(cloudRoomId);
+            updateSyncBadge('Offline Queue (Pending)', false);
+          }
+        }
+      }
+
+      function sym() {
+        return (CURRENCIES[state.baseCurrency] && CURRENCIES[state.baseCurrency].symbol) || state.baseCurrency;
+      }
+
+      function fmt(num) {
+        const val = Number(num) || 0;
+        const abs = Math.abs(val);
+        const formatted = abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return (val < 0 ? '-' : '') + sym() + formatted;
+      }
+
+      function fmtShort(num) {
+        const val = Number(num) || 0;
+        const abs = Math.abs(val);
+        const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+        return (val < 0 ? '-' : '') + sym() + formatted;
+      }
+
+      function round2(n) {
+        return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+            ? 'bg-slate-800 text-white'
+            : 'bg-emerald-600 text-white';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${colors} animate-fade-up`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 2800);
+      }
+
+      function getTravelerName(id) {
+        if (id === 'POOL') return 'Shared Pool (Kitty)';
+        const t = state.travelers.find(x => x.id === id);
+        return t ? t.name : 'Unknown';
+      }
+
+      // Core Financial Calculations
+      function computeAnalytics() {
+        const totalSpend = round2(state.expenses.reduce((s, e) => s + (Number(e.baseAmount) || 0), 0));
+        const poolTotalDeposited = round2(state.poolDeposits.reduce((s, d) => s + (Number(d.amount) || 0), 0));
+        const poolTotalSpent = round2(state.expenses.filter(e => e.paidByPool).reduce((s, e) => s + (Number(e.baseAmount) || 0), 0));
+        const poolRemaining = round2(poolTotalDeposited - poolTotalSpent);
+
+        const statsMap = {};
+        state.travelers.forEach(t => {
+          statsMap[t.id] = {
+            id: t.id,
+            name: t.name,
+            directPaid: 0,
+            poolDeposited: 0,
+            totalPaid: 0,
+            totalShare: 0,
+            settlementsSent: 0,
+            settlementsReceived: 0,
+            netBalance: 0
+          };
+        });
+
+        state.poolDeposits.forEach(d => {
+          if (statsMap[d.travelerId]) {
+            statsMap[d.travelerId].poolDeposited += Number(d.amount) || 0;
+          }
+        });
+
+        state.expenses.forEach(e => {
+          if (!e.paidByPool && Array.isArray(e.payers)) {
+            e.payers.forEach(p => {
+              if (statsMap[p.travelerId]) {
+                statsMap[p.travelerId].directPaid += Number(p.amount) || 0;
+              }
+            });
+          }
+          if (Array.isArray(e.splits)) {
+            e.splits.forEach(sp => {
+              if (statsMap[sp.travelerId]) {
+                statsMap[sp.travelerId].totalShare += Number(sp.amount) || 0;
+              }
+            });
+          }
+        });
+
+        state.settlements.forEach(s => {
+          if (statsMap[s.fromId]) statsMap[s.fromId].settlementsSent += Number(s.amount) || 0;
+          if (statsMap[s.toId]) statsMap[s.toId].settlementsReceived += Number(s.amount) || 0;
+        });
+
+        const travelerStats = Object.values(statsMap).map(st => {
+          st.directPaid = round2(st.directPaid);
+          st.poolDeposited = round2(st.poolDeposited);
+          st.totalPaid = round2(st.directPaid + st.poolDeposited);
+          st.totalShare = round2(st.totalShare);
+          st.netBalance = round2(st.totalPaid - st.totalShare + st.settlementsSent - st.settlementsReceived);
+          return st;
+        });
+
+        // Simplified Settlements (Who Pays Whom)
+        // Include Shared Pool as virtual entity with balance = -poolRemaining so zero-sum holds
+        const debtors = [];
+        const creditors = [];
+        travelerStats.forEach(st => {
+          if (st.netBalance < -0.01) debtors.push({ id: st.id, name: st.name, amount: round2(-st.netBalance) });
+          else if (st.netBalance > 0.01) creditors.push({ id: st.id, name: st.name, amount: round2(st.netBalance) });
+        });
+        if (poolRemaining > 0.01) {
+          debtors.push({ id: 'POOL', name: 'Shared Pool (Kitty)', amount: poolRemaining });
+        } else if (poolRemaining < -0.01) {
+          creditors.push({ id: 'POOL', name: 'Shared Pool (Kitty)', amount: round2(-poolRemaining) });
+        }
+
+        debtors.sort((a, b) => b.amount - a.amount);
+        creditors.sort((a, b) => b.amount - a.amount);
+
+        const transfers = [];
+        let i = 0, j = 0;
+        while (i < debtors.length && j < creditors.length) {
+          const d = debtors[i];
+          const c = creditors[j];
+          const amt = round2(Math.min(d.amount, c.amount));
+          if (amt > 0.01) {
+            transfers.push({ fromId: d.id, fromName: d.name, toId: c.id, toName: c.name, amount: amt });
+          }
+          d.amount = round2(d.amount - amt);
+          c.amount = round2(c.amount - amt);
+          if (d.amount <= 0.01) i++;
+          if (c.amount <= 0.01) j++;
+        }
+
+        // Category Totals
+        const categoryTotals = {};
+        CATEGORIES.forEach(c => { categoryTotals[c.id] = 0; });
+        state.expenses.forEach(e => {
+          const cat = categoryTotals.hasOwnProperty(e.category) ? e.category : 'Other';
+          categoryTotals[cat] = round2(categoryTotals[cat] + (Number(e.baseAmount) || 0));
+        });
+
+        // Daily Totals
+        const dailyTotals = {};
+        state.expenses.forEach(e => {
+          const dt = e.date || 'Unspecified';
+          dailyTotals[dt] = round2((dailyTotals[dt] || 0) + (Number(e.baseAmount) || 0));
+        });
+
+        return {
+          totalSpend,
+          poolTotalDeposited,
+          poolTotalSpent,
+          poolRemaining,
+          travelerStats,
+          transfers,
+          categoryTotals,
+          dailyTotals
+        };
+      }
+
+      // Render All
+      function renderAll() {
+        const analytics = computeAnalytics();
+        renderHeader(analytics);
+        renderDashboard(analytics);
+        renderExpensesTab();
+        renderSettlementsTab(analytics);
+        renderSettingsTab();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderHeader(analytics) {
+        document.getElementById('headerTripName').textContent = state.tripName || 'Untitled Trip';
+        const switcher = document.getElementById('tripSwitcherSelect');
+        if (switcher) {
+          switcher.innerHTML = Object.keys(tripsStore).map(k => {
+            const tName = (tripsStore[k] && tripsStore[k].tripName) || k;
+            return `<option value="${escapeHtml(k)}" ${k === activeTripKey ? 'selected' : ''}>${escapeHtml(tName)}</option>`;
+          }).join('') + `<option value="__NEW_TRIP__">+ Create New Trip...</option>`;
+        }
+        document.getElementById('headerTravelerCount').textContent = `${state.travelers.length} travelers`;
+        const roleBadge = document.getElementById('headerRoleBadge');
+        if (roleBadge) {
+          const admin = isCurrentUserAdmin();
+          roleBadge.textContent = admin ? 'Admin' : 'Member';
+          roleBadge.className = admin ? 'font-semibold text-teal-700' : 'font-medium text-slate-500';
+        }
+        document.getElementById('navExpenseBadge').textContent = state.expenses.length;
+      }
+
+      function renderDashboard(analytics) {
+        // Adaptive Personal Position Strip
+        const me = analytics.travelerStats.find(x => x.name === activeActorName) || analytics.travelerStats[0];
+        if (me) {
+          document.getElementById('personalPosLabel').textContent = `${me.name}'s Position`;
+          const valEl = document.getElementById('personalPosValue');
+          const actEl = document.getElementById('personalPosAction');
+          if (me.netBalance > 0.01) {
+            valEl.textContent = `Owed ${fmt(me.netBalance)}`;
+            valEl.className = 'text-xs sm:text-sm font-semibold text-emerald-700 truncate';
+            actEl.innerHTML = `<button type="button" data-tab-jump="settlements" class="px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-md transition">Details</button>`;
+          } else if (me.netBalance < -0.01) {
+            valEl.textContent = `Owes ${fmt(Math.abs(me.netBalance))}`;
+            valEl.className = 'text-xs sm:text-sm font-semibold text-rose-700 truncate';
+            const myTransfer = analytics.transfers.find(t => t.fromId === me.id);
+            if (myTransfer) {
+              actEl.innerHTML = `<button type="button" data-quick-settle="${myTransfer.fromId}|${myTransfer.toId}|${myTransfer.amount}" class="px-2.5 py-1 text-[11px] font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition">Settle</button>`;
+            } else {
+              actEl.innerHTML = '';
+            }
+          } else {
+            valEl.textContent = 'Settled up';
+            valEl.className = 'text-xs sm:text-sm font-semibold text-slate-700 truncate';
+            actEl.innerHTML = '';
+          }
+        }
+
+        // Clean Traveler Balance Chips
+        const stripEl = document.getElementById('travelerAvatarStrip');
+        if (stripEl) {
+          stripEl.innerHTML = analytics.travelerStats.map(st => {
+            const initials = (st.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            const sub = st.netBalance > 0.01 ? `+${fmtShort(st.netBalance)}` : st.netBalance < -0.01 ? `-${fmtShort(-st.netBalance)}` : 'Settled';
+            const subCls = st.netBalance > 0.01 ? 'text-emerald-700' : st.netBalance < -0.01 ? 'text-rose-700' : 'text-slate-400';
+            return `
+              <div class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 shrink-0">
+                <div class="w-7 h-7 rounded-full bg-slate-200/80 text-slate-700 font-semibold text-[11px] flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>
+                <div>
+                  <div class="text-xs font-medium text-slate-900 leading-tight">${escapeHtml(st.name)}</div>
+                  <div class="text-[11px] font-semibold ${subCls} leading-tight mt-0.5">${sub}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        // KPIs
+        document.getElementById('kpiTotalSpend').textContent = fmt(analytics.totalSpend);
+        document.getElementById('kpiExpenseCount').textContent = state.expenses.length;
+        const poolOn = isSharedPoolEnabled();
+        const kpiGrid = document.getElementById('kpiStatsGrid');
+        const kpiPoolCol = document.getElementById('kpiPoolStatCol');
+        if (kpiGrid && kpiPoolCol) {
+          kpiPoolCol.classList.toggle('hidden', !poolOn);
+          kpiGrid.classList.toggle('grid-cols-3', poolOn);
+          kpiGrid.classList.toggle('grid-cols-2', !poolOn);
+        }
+        document.getElementById('kpiPoolBalanceSub').textContent = `${fmtShort(analytics.poolRemaining)} left`;
+
+        const avgPerson = state.travelers.length ? analytics.totalSpend / state.travelers.length : 0;
+        document.getElementById('kpiAvgPerPerson').textContent = fmt(avgPerson);
+        document.getElementById('kpiPerPersonSub').textContent = `Across ${state.travelers.length} travelers`;
+
+        // Daily Pace
+        const uniqueDays = Math.max(1, Object.keys(analytics.dailyTotals).length);
+        let tripDays = uniqueDays;
+        if (state.startDate && state.endDate) {
+          const diff = Math.round((new Date(state.endDate) - new Date(state.startDate)) / 86400000) + 1;
+          if (diff > 0) tripDays = diff;
+        }
+        const dailyAvg = analytics.totalSpend / uniqueDays;
+        document.getElementById('kpiDailyPace').textContent = `${fmtShort(dailyAvg)} / active day`;
+
+        const budget = Number(state.overallBudget) || 0;
+        const remEl = document.getElementById('kpiRemainingBudget');
+        const barEl = document.getElementById('kpiBudgetBar');
+        const subEl = document.getElementById('kpiBudgetSub');
+        const paceBadge = document.getElementById('dailyPaceBadge');
+
+        if (budget > 0) {
+          const rem = round2(budget - analytics.totalSpend);
+          const pct = Math.min(100, Math.round((analytics.totalSpend / budget) * 100));
+          remEl.textContent = fmt(rem);
+          remEl.className = `font-semibold ${rem < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+          barEl.style.width = `${pct}%`;
+          barEl.className = `h-full rounded-full transition-all ${pct > 95 ? 'bg-rose-500' : pct > 75 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+          subEl.textContent = `${pct}% of ${fmtShort(budget)} used`;
+
+          const targetDaily = budget / tripDays;
+          paceBadge.textContent = `Target: ${fmtShort(targetDaily)}/day`;
+          paceBadge.className = `text-xs font-medium px-2 py-0.5 rounded-full ${dailyAvg > targetDaily ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`;
+        } else {
+          remEl.textContent = 'No Budget';
+          remEl.className = 'font-bold text-slate-300';
+          barEl.style.width = '0%';
+          subEl.textContent = 'Set budget in Trip Settings';
+          paceBadge.textContent = `${uniqueDays} active days`;
+          paceBadge.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+
+        // Who Pays Whom
+        const wpwEl = document.getElementById('whoPaysWhomList');
+        if (analytics.transfers.length === 0) {
+          wpwEl.innerHTML = `<div class="flex flex-col items-center justify-center py-8 text-center text-slate-400 text-sm">
+            <i data-lucide="check-circle-2" class="w-8 h-8 text-emerald-500 mb-2"></i>
+            <span class="font-semibold text-slate-700">All Settled Up!</span>
+            <span class="text-xs">No pending transfers needed.</span>
+          </div>`;
+        } else {
+          wpwEl.innerHTML = analytics.transfers.map(tr => {
+            const isPool = tr.fromId === 'POOL' || tr.toId === 'POOL';
+            return `
+              <div class="flex items-center justify-between gap-2 py-2.5 border-b border-slate-100 last:border-b-0">
+                <div class="min-w-0 text-xs sm:text-sm truncate">
+                  <span class="font-semibold text-slate-900">${escapeHtml(tr.fromName)}</span>
+                  <span class="text-slate-400 mx-1">${isPool ? '↩' : '→'}</span>
+                  <span class="font-semibold text-slate-900">${escapeHtml(tr.toName)}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-semibold text-xs sm:text-sm text-slate-900">${fmt(tr.amount)}</span>
+                  ${(() => {
+                    if (isPool) return '';
+                    const rec = state.travelers.find(x => x.id === tr.toId);
+                    const upiBtn = (rec && rec.upiId)
+                      ? `<a href="upi://pay?pa=${encodeURIComponent(rec.upiId)}&pn=${encodeURIComponent(rec.name)}&am=${tr.amount.toFixed(2)}&cu=${encodeURIComponent(state.baseCurrency || 'INR')}&tn=${encodeURIComponent(state.tripName || 'TripSplit')}" class="px-2 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition">UPI</a>`
+                      : '';
+                    return upiBtn + `<button type="button" data-quick-settle="${tr.fromId}|${tr.toId}|${tr.amount}" class="px-2 py-1 text-[11px] font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200/70 rounded-md transition">Settle</button>`;
+                  })()}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Traveler Settlement Overview Cards
+        const avatarPalette = ['bg-indigo-100 text-indigo-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-700', 'bg-sky-100 text-sky-700', 'bg-pink-100 text-pink-700', 'bg-violet-100 text-violet-700'];
+        const tbody = document.getElementById('travelerOverviewBody');
+        tbody.innerHTML = analytics.travelerStats.map((st, idx) => {
+          const initials = (st.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+          const avClass = avatarPalette[idx % avatarPalette.length];
+          let badge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Settled</span>`;
+          if (st.netBalance > 0.01) {
+            badge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">↗ Owed ${fmt(st.netBalance)}</span>`;
+          } else if (st.netBalance < -0.01) {
+            badge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">↙ Owes ${fmt(Math.abs(st.netBalance))}</span>`;
+          }
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50/80 border border-slate-100 hover:border-slate-200 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full ${avClass} font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(st.name)}</div>
+                  <div class="text-[11px] text-slate-500">Paid <strong class="text-slate-700">${fmtShort(st.totalPaid)}</strong> • Share <strong class="text-slate-700">${fmtShort(st.totalShare)}</strong></div>
+                </div>
+              </div>
+              <div class="shrink-0">${badge}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Category Breakdown Cards
+        const catListEl = document.getElementById('categoryBreakdownList');
+        catListEl.innerHTML = CATEGORIES.map(c => {
+          const spent = analytics.categoryTotals[c.id] || 0;
+          const pctTotal = analytics.totalSpend > 0 ? Math.round((spent / analytics.totalSpend) * 100) : 0;
+          const target = Number(state.categoryBudgets && state.categoryBudgets[c.id]) || 0;
+          let budgetHtml = `<span class="text-[11px] text-slate-400">No target</span>`;
+          let barPct = 0;
+          let barColor = 'bg-indigo-500';
+          if (target > 0) {
+            barPct = Math.min(100, Math.round((spent / target) * 100));
+            const over = spent > target;
+            barColor = over ? 'bg-rose-500' : barPct > 80 ? 'bg-amber-500' : 'bg-emerald-500';
+            budgetHtml = `<span class="text-[11px] font-medium ${over ? 'text-rose-600' : 'text-slate-500'}">${fmtShort(spent)} / ${fmtShort(target)} (${barPct}%)</span>`;
+          }
+          return `
+            <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg ${c.bg} ${c.text} flex items-center justify-center">
+                    <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <span class="text-xs font-bold text-slate-800">${c.id}</span>
+                </div>
+                <span class="text-xs font-extrabold text-slate-900">${fmtShort(spent)} <span class="font-normal text-slate-400">(${pctTotal}%)</span></span>
+              </div>
+              ${target > 0 ? `
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full" style="width: ${barPct}%"></div>
+                </div>
+              ` : ''}
+              <div class="flex justify-between items-center">${budgetHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Recent Expenses Preview (top 4)
+        const recEl = document.getElementById('recentExpensesDashList');
+        if (recEl) {
+          const recent = [...state.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 4);
+          if (recent.length === 0) {
+            recEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">No expenses logged yet. Tap + below to add one.</div>`;
+          } else {
+            recEl.innerHTML = recent.map(e => {
+              const catMeta = CATEGORIES.find(c => c.id === e.category) || CATEGORIES[6];
+              const payer = e.paidByPool ? 'Pool' : (e.payers[0] ? getTravelerName(e.payers[0].travelerId) : 'Split');
+              return `
+                <button type="button" data-edit-expense="${e.id}" class="w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-100 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl ${catMeta.bg} ${catMeta.text} flex items-center justify-center shrink-0">
+                      <i data-lucide="${catMeta.icon}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(e.description)}</div>
+                      <div class="text-[11px] text-slate-500 truncate">${e.date} • ${escapeHtml(payer)}</div>
+                    </div>
+                  </div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900 shrink-0">${fmt(e.baseAmount)}</div>
+                </button>
+              `;
+            }).join('');
+          }
+        }
+
+        renderCharts(analytics);
+      }
+
+      function renderCharts(analytics) {
+        if (typeof Chart === 'undefined') return;
+        const isDark = document.documentElement.classList.contains('dark');
+        const tickColor = isDark ? '#A1A1AA' : '#64748B';
+        const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9';
+        const cardBg = isDark ? '#121215' : '#FFFFFF';
+
+        // Category Donut Chart
+        const catCtx = document.getElementById('categoryChart').getContext('2d');
+        const labels = CATEGORIES.map(c => c.id);
+        const data = CATEGORIES.map(c => analytics.categoryTotals[c.id] || 0);
+        const colors = CATEGORIES.map(c => c.color);
+
+        if (categoryChartInstance) categoryChartInstance.destroy();
+        categoryChartInstance = new Chart(catCtx, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{ data, backgroundColor: colors, borderWidth: 2, borderColor: cardBg }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'right', labels: { color: tickColor, boxWidth: 10, font: { size: 11, family: 'Inter' } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.label}: ${fmt(ctx.raw)}`
+                }
+              }
+            }
+          }
+        });
+
+        // Daily Spending Bar Chart
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        const sortedDates = Object.keys(analytics.dailyTotals).sort();
+        const dailyValues = sortedDates.map(d => analytics.dailyTotals[d]);
+
+        if (dailyChartInstance) dailyChartInstance.destroy();
+        dailyChartInstance = new Chart(dailyCtx, {
+          type: 'bar',
+          data: {
+            labels: sortedDates.map(d => d.slice(5)),
+            datasets: [{
+              label: `Spend (${sym()})`,
+              data: dailyValues,
+              backgroundColor: isDark ? '#0A84FF' : '#007AFF',
+              borderRadius: 8,
+              maxBarThickness: 38
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: { label: (ctx) => ` ${fmt(ctx.raw)}` }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } },
+              x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // Expenses Tab
+      function populateFilterDropdowns() {
+        const catSel = document.getElementById('filterCategory');
+        const payerSel = document.getElementById('filterPayer');
+        const partSel = document.getElementById('filterParticipant');
+
+        const curCat = catSel.value;
+        const curPayer = payerSel.value;
+        const curPart = partSel.value;
+
+        catSel.innerHTML = '<option value="">All Categories</option>' + CATEGORIES.map(c => `<option value="${c.id}">${c.id}</option>`).join('');
+        const showPoolOpt = isSharedPoolEnabled() || state.expenses.some(e => e.paidByPool);
+        payerSel.innerHTML = '<option value="">All Payers</option>' + (showPoolOpt ? '<option value="POOL">Shared Pool (Kitty)</option>' : '') + state.travelers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+        partSel.innerHTML = '<option value="">All Participants</option>' + state.travelers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+
+        catSel.value = curCat;
+        payerSel.value = curPayer;
+        partSel.value = curPart;
+      }
+
+      function renderExpensesTab() {
+        populateFilterDropdowns();
+        const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        const fCat = document.getElementById('filterCategory').value;
+        const fPayer = document.getElementById('filterPayer').value;
+        const fPart = document.getElementById('filterParticipant').value;
+        const fDate = document.getElementById('filterDate').value;
+
+        const filtered = state.expenses
+          .filter(e => {
+            if (q && !(e.description || '').toLowerCase().includes(q) && !(e.category || '').toLowerCase().includes(q)) return false;
+            if (fCat && e.category !== fCat) return false;
+            if (fDate && e.date !== fDate) return false;
+            if (fPayer) {
+              if (fPayer === 'POOL' && !e.paidByPool) return false;
+              if (fPayer !== 'POOL' && (e.paidByPool || !e.payers.some(p => p.travelerId === fPayer))) return false;
+            }
+            if (fPart && !e.splits.some(s => s.travelerId === fPart && s.amount > 0)) return false;
+            return true;
+          })
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const filteredTotal = round2(filtered.reduce((s, e) => s + (Number(e.baseAmount) || 0), 0));
+        document.getElementById('filteredCountText').textContent = `Showing ${filtered.length} of ${state.expenses.length} expenses`;
+        document.getElementById('filteredTotalText').textContent = `Total: ${fmt(filteredTotal)}`;
+
+        const container = document.getElementById('expenseListContainer');
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400">
+            <i data-lucide="receipt" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+            <p class="text-sm font-semibold text-slate-600">No matching expenses found</p>
+            <p class="text-xs mt-1">Try adjusting your filters or add a new expense.</p>
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(e => {
+          const catMeta = CATEGORIES.find(c => c.id === e.category) || CATEGORIES[6];
+          const payerText = e.paidByPool
+            ? 'Shared Pool (Kitty)'
+            : e.payers.map(p => `${getTravelerName(p.travelerId)} (${fmtShort(p.amount)})`).join(', ');
+          const splitCount = e.splits.filter(s => s.amount > 0).length;
+          const fxNote = e.currency && e.currency !== state.baseCurrency
+            ? `<span class="text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md font-medium">${e.currency} ${Number(e.amount).toLocaleString()} @ ${e.fxRate}</span>`
+            : '';
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-indigo-200 transition">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl ${catMeta.bg} ${catMeta.text} flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="${catMeta.icon}" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(e.description)}</h3>
+                    ${fxNote}
+                    ${e.receiptData ? `<button type="button" data-view-receipt="${e.id}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md hover:bg-indigo-100"><i data-lucide="image" class="w-3 h-3"></i>Receipt</button>` : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+                    <span>${e.date}</span>
+                    <span>•</span>
+                    <span class="font-medium text-slate-700">${e.category}</span>
+                    <span>•</span>
+                    <span>Paid by <strong class="text-slate-700">${escapeHtml(payerText)}</strong></span>
+                    <span>•</span>
+                    <span class="capitalize">${e.splitMode} (${splitCount})</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
+                <div class="text-left sm:text-right">
+                  <div class="text-base font-extrabold text-slate-900">${fmt(e.baseAmount)}</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-edit-expense="${e.id}" title="Edit" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  ${isCurrentUserAdmin() ? `<button type="button" data-delete-expense="${e.id}" title="Delete (Admin)" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Settlements & Pool Tab
+      function renderSettlementsTab(analytics) {
+        const poolOn = isSharedPoolEnabled();
+        const poolCard = document.getElementById('sharedPoolCard');
+        const repayCard = document.getElementById('repaymentsCard');
+        const settleSub = document.getElementById('settlementOverviewSub');
+        if (poolCard) poolCard.classList.toggle('hidden', !poolOn);
+        if (repayCard) {
+          repayCard.classList.toggle('lg:col-span-6', poolOn);
+          repayCard.classList.toggle('lg:col-span-12', !poolOn);
+        }
+        if (settleSub) {
+          settleSub.textContent = poolOn ? 'Total paid (incl. pool deposits) vs. total share' : 'Total paid vs. total share';
+        }
+        document.getElementById('poolTotalDeposited').textContent = fmt(analytics.poolTotalDeposited);
+        document.getElementById('poolTotalSpent').textContent = fmt(analytics.poolTotalSpent);
+        document.getElementById('poolRemaining').textContent = fmt(analytics.poolRemaining);
+
+        const poolListEl = document.getElementById('poolDepositsList');
+        if (state.poolDeposits.length === 0) {
+          poolListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No pool deposits yet. Add upfront contributions to use a shared kitty.</p>`;
+        } else {
+          poolListEl.innerHTML = state.poolDeposits.map(d => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${escapeHtml(getTravelerName(d.travelerId))}</span>
+                <span class="text-slate-500 ml-1">• ${d.date}</span>
+                ${d.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(d.note)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-teal-700">+${fmt(d.amount)}</span>
+                ${isCurrentUserAdmin() ? `<button type="button" data-delete-pool="${d.id}" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        const settleListEl = document.getElementById('settlementHistoryList');
+        if (state.settlements.length === 0) {
+          settleListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No direct repayments recorded yet.</p>`;
+        } else {
+          settleListEl.innerHTML = state.settlements.map(s => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${escapeHtml(getTravelerName(s.fromId))}</span>
+                <span class="text-slate-500 mx-1">paid</span>
+                <span class="font-bold text-slate-900">${escapeHtml(getTravelerName(s.toId))}</span>
+                <div class="text-[11px] text-slate-400">${s.date} • ${escapeHtml(s.method || 'Cash')}${s.note ? ' • ' + escapeHtml(s.note) : ''}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-emerald-700">${fmt(s.amount)}</span>
+                ${isCurrentUserAdmin() ? `<button type="button" data-delete-settlement="${s.id}" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Active User & Activity Log
+        const actorSel = document.getElementById('activeUserSelect');
+        if (actorSel) {
+          actorSel.innerHTML = state.travelers.map(t => `<option value="${escapeHtml(t.name)}" ${t.name === activeActorName ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
+        }
+        const logEl = document.getElementById('activityLogList');
+        const logs = state.activityLog || [];
+        if (logEl) {
+          if (logs.length === 0) {
+            logEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No activity recorded yet.</p>`;
+          } else {
+            logEl.innerHTML = logs.map(l => {
+              const dt = l.timestamp ? l.timestamp.replace('T', ' ').slice(0, 16) : '';
+              return `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                  <div class="min-w-0">
+                    <span class="font-bold text-slate-900">${escapeHtml(l.actor)}</span>
+                    <span class="px-1.5 py-0.5 mx-1 rounded-md bg-indigo-50 text-indigo-700 font-semibold text-[10px]">${escapeHtml(l.action)}</span>
+                    <span class="text-slate-600">${escapeHtml(l.detail)}</span>
+                  </div>
+                  <span class="text-[10px] text-slate-400 shrink-0">${dt}</span>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      }
+
+      // Settings Tab
+      function renderSettingsTab() {
+        document.getElementById('settingTripName').value = state.tripName || '';
+        document.getElementById('settingBaseCurrency').value = state.baseCurrency || 'INR';
+        document.getElementById('settingOverallBudget').value = state.overallBudget || '';
+        document.getElementById('settingStartDate').value = state.startDate || '';
+        document.getElementById('settingEndDate').value = state.endDate || '';
+        const poolToggle = document.getElementById('settingSharedPoolEnabled');
+        if (poolToggle) {
+          poolToggle.checked = isSharedPoolEnabled();
+          poolToggle.disabled = !isCurrentUserAdmin();
+        }
+
+        const rosterEl = document.getElementById('travelerRosterList');
+        const admin = isCurrentUserAdmin();
+        const rolePill = document.getElementById('settingsRolePill');
+        if (rolePill) {
+          rolePill.textContent = admin ? 'Admin (Full Access)' : 'Member (Delete Locked)';
+          rolePill.className = admin
+            ? 'px-2 py-0.5 text-[11px] font-semibold rounded-md bg-teal-50 text-teal-700 border border-teal-200/70 shrink-0'
+            : 'px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600 shrink-0';
+        }
+        const phoneInput = document.getElementById('myPhoneLoginInput');
+        if (phoneInput && activeActorPhone) phoneInput.value = activeActorPhone;
+
+        const resetBtn = document.getElementById('resetBlankTripBtn');
+        if (resetBtn) resetBtn.classList.toggle('hidden', !admin);
+
+        rosterEl.innerHTML = state.travelers.map(t => {
+          const isTAdmin = isTravelerAdmin(t);
+          return `
+            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div class="flex items-center gap-1.5 flex-1 min-w-[130px]">
+                <input type="text" value="${escapeHtml(t.name)}" data-rename-traveler="${t.id}" placeholder="Name" class="w-full px-2 py-1 text-xs sm:text-sm font-medium bg-white border border-slate-200 rounded-md" />
+                ${isTAdmin ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-900 text-white shrink-0">Admin</span>` : ''}
+              </div>
+              <input type="tel" value="${escapeHtml(t.phone || '')}" data-phone-traveler="${t.id}" placeholder="Mobile" class="w-28 sm:w-32 px-2 py-1 text-xs bg-white border border-slate-200 rounded-md" />
+              <input type="text" value="${escapeHtml(t.upiId || '')}" data-upi-traveler="${t.id}" placeholder="UPI ID" class="w-28 sm:w-32 px-2 py-1 text-xs bg-white border border-slate-200 rounded-md" />
+              ${t.phone ? `<button type="button" data-invite-traveler="${t.id}" title="Copy Invite Link" class="px-2 py-1 text-[11px] font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition">Invite</button>` : ''}
+              ${admin && !isTAdmin ? `<button type="button" data-remove-traveler="${t.id}" title="Remove Traveler" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition"><i data-lucide="user-minus" class="w-4 h-4"></i></button>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const budgetInputsEl = document.getElementById('categoryBudgetInputs');
+        budgetInputsEl.innerHTML = CATEGORIES.map(c => {
+          const val = (state.categoryBudgets && state.categoryBudgets[c.id]) || '';
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">${c.id} (${sym()})</label>
+              <input type="number" min="0" step="100" data-cat-budget="${c.id}" value="${val}" placeholder="No cap" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Tab Switching
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle('active', isActive);
+          btn.classList.toggle('font-semibold', isActive);
+          btn.classList.toggle('text-slate-600', !isActive);
+          btn.classList.toggle('font-medium', !isActive);
+        });
+
+
+
+        if (tabName === 'dashboard') {
+          renderDashboard(computeAnalytics());
+        }
+      }
+
+      // Expense Modal Logic
+      function openExpenseModal(expenseId = null) {
+        const modal = document.getElementById('expenseModal');
+        const title = document.getElementById('expenseModalTitle');
+        const deleteBtn = document.getElementById('deleteExpenseInModalBtn');
+        const errBox = document.getElementById('expenseFormError');
+        errBox.classList.add('hidden');
+
+        // Populate Category & Payer selects
+        const catSel = document.getElementById('expCategory');
+        catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.id}</option>`).join('');
+
+        const singlePayerSel = document.getElementById('singlePayerSelect');
+        singlePayerSel.innerHTML = state.travelers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+
+        const analytics = computeAnalytics();
+        document.getElementById('modalPoolAvailable').textContent = fmt(analytics.poolRemaining);
+        const poolModeBtn = document.querySelector('[data-payer-mode="pool"]');
+        const editingPoolExp = expenseId && (state.expenses.find(x => x.id === expenseId) || {}).paidByPool;
+        if (poolModeBtn) poolModeBtn.classList.toggle('hidden', !isSharedPoolEnabled() && !editingPoolExp);
+
+        if (expenseId) {
+          const exp = state.expenses.find(x => x.id === expenseId);
+          if (!exp) return;
+          title.textContent = 'Edit Expense';
+          deleteBtn.classList.toggle('hidden', !isCurrentUserAdmin());
+          document.getElementById('expId').value = exp.id;
+          document.getElementById('expDate').value = exp.date;
+          catSel.value = exp.category;
+          document.getElementById('expDescription').value = exp.description;
+          document.getElementById('expAmount').value = exp.amount;
+          document.getElementById('expCurrency').value = exp.currency || state.baseCurrency;
+          document.getElementById('expFxRate').value = exp.fxRate || 1;
+          modalReceiptData = exp.receiptData || null;
+
+          if (exp.paidByPool) {
+            setPayerMode('pool');
+          } else if (exp.payers.length > 1) {
+            setPayerMode('multi', exp.payers);
+          } else {
+            setPayerMode('single');
+            if (exp.payers[0]) singlePayerSel.value = exp.payers[0].travelerId;
+          }
+
+          modalSelectedParticipants = new Set(exp.splits.filter(s => s.amount > 0).map(s => s.travelerId));
+          setSplitMode(exp.splitMode || 'equal', exp.splits);
+        } else {
+          title.textContent = 'Add Expense';
+          deleteBtn.classList.add('hidden');
+          document.getElementById('expId').value = '';
+          document.getElementById('expDate').value = new Date().toISOString().slice(0, 10);
+          catSel.value = 'Food & Dining';
+          document.getElementById('expDescription').value = '';
+          document.getElementById('expAmount').value = '';
+          document.getElementById('expCurrency').value = state.baseCurrency;
+          document.getElementById('expFxRate').value = 1;
+          modalReceiptData = null;
+
+          setPayerMode('single');
+          modalSelectedParticipants = new Set(state.travelers.map(t => t.id));
+          setSplitMode('equal');
+        }
+
+        updateReceiptPreviewUI();
+        updateFxConversionUI();
+        modal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function updateReceiptPreviewUI() {
+        const box = document.getElementById('receiptPreviewBox');
+        const txt = document.getElementById('receiptStatusText');
+        const remBtn = document.getElementById('removeReceiptBtn');
+        if (modalReceiptData) {
+          box.innerHTML = `<img src="${modalReceiptData}" alt="Receipt" class="w-full h-full object-cover" />`;
+          txt.textContent = 'Receipt image attached';
+          remBtn.classList.remove('hidden');
+        } else {
+          box.innerHTML = `<i data-lucide="camera" class="w-5 h-5 text-slate-400"></i>`;
+          txt.textContent = 'Snap or upload a bill image to attach';
+          remBtn.classList.add('hidden');
+        }
+      }
+
+      function getEffectiveBaseAmount() {
+        const raw = Number(document.getElementById('expAmount').value) || 0;
+        const cur = document.getElementById('expCurrency').value;
+        const rate = cur === state.baseCurrency ? 1 : (Number(document.getElementById('expFxRate').value) || 1);
+        return round2(raw * rate);
+      }
+
+      function autoComputeFxRate(fromCur, toCur) {
+        if (fromCur === toCur) return 1;
+        const fromUsd = CURRENCIES[fromCur] ? CURRENCIES[fromCur].rateToUSD : 1;
+        const toUsd = CURRENCIES[toCur] ? CURRENCIES[toCur].rateToUSD : 1;
+        return round2((toUsd / fromUsd) * 100) / 100;
+      }
+
+      function updateFxConversionUI() {
+        const cur = document.getElementById('expCurrency').value;
+        const fxWrap = document.getElementById('fxRateWrap');
+        const previewBox = document.getElementById('convertedPreviewBox');
+        document.getElementById('fxTargetLabel').textContent = state.baseCurrency;
+
+        if (cur !== state.baseCurrency) {
+          fxWrap.classList.remove('hidden');
+          previewBox.classList.remove('hidden');
+          document.getElementById('convertedBaseAmountText').textContent = fmt(getEffectiveBaseAmount());
+        } else {
+          fxWrap.classList.add('hidden');
+          previewBox.classList.add('hidden');
+          document.getElementById('expFxRate').value = 1;
+        }
+        updateSplitReadouts();
+        updateMultiPayerValidation();
+      }
+
+      function setPayerMode(mode, existingPayers = []) {
+        modalPayerMode = mode;
+        document.querySelectorAll('.payer-mode-btn').forEach(b => {
+          const active = b.dataset.payerMode === mode;
+          b.className = `payer-mode-btn px-2.5 py-1 rounded-lg ${active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}`;
+        });
+        document.getElementById('payerSingleBox').classList.toggle('hidden', mode !== 'single');
+        document.getElementById('payerMultiBox').classList.toggle('hidden', mode !== 'multi');
+        document.getElementById('payerPoolBox').classList.toggle('hidden', mode !== 'pool');
+
+        if (mode === 'multi') {
+          const container = document.getElementById('multiPayerInputs');
+          container.innerHTML = state.travelers.map(t => {
+            const found = existingPayers.find(p => p.travelerId === t.id);
+            return `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+                <span class="text-xs font-medium text-slate-700 truncate">${escapeHtml(t.name)}</span>
+                <input type="number" min="0" step="0.01" data-multi-payer="${t.id}" value="${found ? found.amount : ''}" placeholder="0" class="w-24 px-2 py-1 text-xs font-semibold text-right bg-white border border-slate-200 rounded-lg" />
+              </div>
+            `;
+          }).join('');
+          updateMultiPayerValidation();
+        }
+      }
+
+      function updateMultiPayerValidation() {
+        if (modalPayerMode !== 'multi') return;
+        const total = getEffectiveBaseAmount();
+        let sum = 0;
+        document.querySelectorAll('[data-multi-payer]').forEach(inp => { sum += Number(inp.value) || 0; });
+        sum = round2(sum);
+        const diff = round2(total - sum);
+        const el = document.getElementById('multiPayerValidation');
+        if (Math.abs(diff) <= 0.01) {
+          el.textContent = `Matched: ${fmt(sum)} of ${fmt(total)}`;
+          el.className = 'text-xs font-semibold text-emerald-600';
+        } else {
+          el.textContent = `Entered ${fmt(sum)} — ${diff > 0 ? fmt(diff) + ' remaining' : fmt(-diff) + ' over'}`;
+          el.className = 'text-xs font-semibold text-rose-600';
+        }
+      }
+
+      function setSplitMode(mode, existingSplits = []) {
+        modalSplitMode = mode;
+        document.querySelectorAll('.split-mode-btn').forEach(b => {
+          const active = b.dataset.splitMode === mode;
+          b.className = `split-mode-btn px-2.5 py-1 rounded-lg ${active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}`;
+        });
+        document.getElementById('splitEqualBox').classList.toggle('hidden', mode !== 'equal');
+        document.getElementById('splitCustomBox').classList.toggle('hidden', mode === 'equal');
+
+        if (mode === 'equal') {
+          renderEqualChips();
+        } else {
+          const baseTotal = getEffectiveBaseAmount();
+          const container = document.getElementById('customSplitRows');
+          container.innerHTML = state.travelers.map(t => {
+            const found = existingSplits.find(s => s.travelerId === t.id);
+            let val = '';
+            if (found) {
+              if (mode === 'exact') val = found.amount;
+              else if (mode === 'percent') val = baseTotal > 0 ? round2((found.amount / baseTotal) * 100) : 0;
+              else if (mode === 'shares') val = found.weight !== undefined ? found.weight : (found.amount > 0 ? 1 : 0);
+            } else if (mode === 'shares') {
+              val = 1;
+            }
+            const unitLabel = mode === 'percent' ? '%' : mode === 'shares' ? 'x' : sym();
+            return `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                <span class="text-xs font-semibold text-slate-700">${escapeHtml(t.name)}</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" min="0" step="${mode === 'shares' ? '0.5' : '0.01'}" data-custom-split="${t.id}" value="${val}" placeholder="0" class="w-24 px-2 py-1 text-xs font-bold text-right bg-white border border-slate-200 rounded-lg" />
+                  <span class="text-xs text-slate-500 w-4">${unitLabel}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        updateSplitReadouts();
+      }
+
+      function renderEqualChips() {
+        const container = document.getElementById('equalParticipantChips');
+        container.innerHTML = state.travelers.map(t => {
+          const selected = modalSelectedParticipants.has(t.id);
+          return `
+            <button type="button" data-toggle-participant="${t.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${selected ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+              ${escapeHtml(t.name)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function updateSplitReadouts() {
+        const total = getEffectiveBaseAmount();
+        if (modalSplitMode === 'equal') {
+          const count = modalSelectedParticipants.size;
+          const per = count > 0 ? total / count : 0;
+          document.getElementById('equalSplitReadout').textContent = `${count} selected • ${fmt(per)} / person`;
+        } else {
+          const valEl = document.getElementById('customSplitValidation');
+          let sum = 0;
+          document.querySelectorAll('[data-custom-split]').forEach(inp => { sum += Number(inp.value) || 0; });
+          sum = round2(sum);
+          if (modalSplitMode === 'exact') {
+            const diff = round2(total - sum);
+            valEl.textContent = Math.abs(diff) <= 0.01 ? `Exact match: ${fmt(sum)}` : `${diff > 0 ? fmt(diff) + ' left to assign' : fmt(-diff) + ' over total'}`;
+            valEl.className = `text-xs font-semibold pt-1 ${Math.abs(diff) <= 0.01 ? 'text-emerald-600' : 'text-rose-600'}`;
+          } else if (modalSplitMode === 'percent') {
+            const diff = round2(100 - sum);
+            valEl.textContent = Math.abs(diff) <= 0.01 ? 'Total: 100%' : `Total: ${sum}% (${diff > 0 ? diff + '% left' : (-diff) + '% over'})`;
+            valEl.className = `text-xs font-semibold pt-1 ${Math.abs(diff) <= 0.01 ? 'text-emerald-600' : 'text-rose-600'}`;
+          } else {
+            valEl.textContent = sum > 0 ? `Total shares: ${sum}x (${fmt(total / sum)} per 1x)` : 'Enter share weights (e.g. 1, 2)';
+            valEl.className = `text-xs font-semibold pt-1 ${sum > 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+          }
+        }
+      }
+
+      function distributeExactRounded(total, items) {
+        // items: [{ travelerId, rawAmount, weight? }]
+        const result = items.map(it => ({ ...it, amount: Math.floor(it.rawAmount * 100) / 100 }));
+        const sumFloored = round2(result.reduce((s, x) => s + x.amount, 0));
+        let diffCents = Math.round((total - sumFloored) * 100);
+        for (let idx = 0; idx < result.length && diffCents > 0; idx++) {
+          result[idx].amount = round2(result[idx].amount + 0.01);
+          diffCents--;
+        }
+        return result.map(r => {
+          const obj = { travelerId: r.travelerId, amount: r.amount };
+          if (r.weight !== undefined) obj.weight = r.weight;
+          return obj;
+        });
+      }
+
+      // Save Expense
+      document.getElementById('expenseForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const errBox = document.getElementById('expenseFormError');
+        errBox.classList.add('hidden');
+
+        const id = document.getElementById('expId').value;
+        const date = document.getElementById('expDate').value;
+        const category = document.getElementById('expCategory').value;
+        const description = document.getElementById('expDescription').value.trim();
+        const amount = round2(document.getElementById('expAmount').value);
+        const currency = document.getElementById('expCurrency').value;
+        const fxRate = currency === state.baseCurrency ? 1 : (Number(document.getElementById('expFxRate').value) || 1);
+        const baseAmount = round2(amount * fxRate);
+
+        if (!description || amount <= 0 || baseAmount <= 0) {
+          errBox.textContent = 'Please enter a valid description and positive amount.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        // Payers
+        let paidByPool = modalPayerMode === 'pool';
+        let payers = [];
+        if (modalPayerMode === 'single') {
+          payers = [{ travelerId: document.getElementById('singlePayerSelect').value, amount: baseAmount }];
+        } else if (modalPayerMode === 'multi') {
+          let sum = 0;
+          document.querySelectorAll('[data-multi-payer]').forEach(inp => {
+            const v = round2(inp.value);
+            if (v > 0) {
+              payers.push({ travelerId: inp.dataset.multiPayer, amount: v });
+              sum = round2(sum + v);
+            }
+          });
+          if (Math.abs(sum - baseAmount) > 0.02) {
+            errBox.textContent = `Payer amounts (${fmt(sum)}) must equal total (${fmt(baseAmount)}).`;
+            errBox.classList.remove('hidden');
+            return;
+          }
+        }
+
+        // Splits
+        let splits = [];
+        if (modalSplitMode === 'equal') {
+          const list = Array.from(modalSelectedParticipants);
+          if (list.length === 0) {
+            errBox.textContent = 'Select at least one participant to split with.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          const rawEach = baseAmount / list.length;
+          splits = distributeExactRounded(baseAmount, list.map(tid => ({ travelerId: tid, rawAmount: rawEach })));
+        } else if (modalSplitMode === 'exact') {
+          let sum = 0;
+          document.querySelectorAll('[data-custom-split]').forEach(inp => {
+            const v = round2(inp.value);
+            if (v > 0) {
+              splits.push({ travelerId: inp.dataset.customSplit, amount: v });
+              sum = round2(sum + v);
+            }
+          });
+          if (Math.abs(sum - baseAmount) > 0.02) {
+            errBox.textContent = `Exact split amounts (${fmt(sum)}) must equal total (${fmt(baseAmount)}).`;
+            errBox.classList.remove('hidden');
+            return;
+          }
+        } else if (modalSplitMode === 'percent') {
+          let pctSum = 0;
+          const items = [];
+          document.querySelectorAll('[data-custom-split]').forEach(inp => {
+            const pct = Number(inp.value) || 0;
+            if (pct > 0) {
+              pctSum = round2(pctSum + pct);
+              items.push({ travelerId: inp.dataset.customSplit, rawAmount: (baseAmount * pct) / 100 });
+            }
+          });
+          if (Math.abs(pctSum - 100) > 0.1) {
+            errBox.textContent = `Percentages (${pctSum}%) must add up to 100%.`;
+            errBox.classList.remove('hidden');
+            return;
+          }
+          splits = distributeExactRounded(baseAmount, items);
+        } else if (modalSplitMode === 'shares') {
+          let totalShares = 0;
+          const items = [];
+          document.querySelectorAll('[data-custom-split]').forEach(inp => {
+            const w = Number(inp.value) || 0;
+            if (w > 0) {
+              totalShares += w;
+              items.push({ travelerId: inp.dataset.customSplit, weight: w });
+            }
+          });
+          if (totalShares <= 0) {
+            errBox.textContent = 'Total share weights must be greater than 0.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          splits = distributeExactRounded(baseAmount, items.map(it => ({
+            travelerId: it.travelerId,
+            weight: it.weight,
+            rawAmount: (baseAmount * it.weight) / totalShares
+          })));
+        }
+
+        const record = {
+          id: id || ('e_' + Date.now()),
+          date,
+          category,
+          description,
+          amount,
+          currency,
+          fxRate,
+          baseAmount,
+          paidByPool,
+          payers,
+          splitMode: modalSplitMode,
+          splits,
+          receiptData: modalReceiptData
+        };
+
+        if (id) {
+          const idx = state.expenses.findIndex(x => x.id === id);
+          if (idx !== -1) state.expenses[idx] = record;
+          logActivity('Edited Expense', `${description} (${fmt(baseAmount)})`);
+          showToast('Expense updated');
+        } else {
+          state.expenses.unshift(record);
+          logActivity('Added Expense', `${description} (${fmt(baseAmount)})`);
+          showToast('Expense added');
+        }
+
+        persistState();
+        document.getElementById('expenseModal').classList.add('hidden');
+        renderAll();
+      });
+
+      // Receipt upload (compressed canvas thumbnail for localStorage efficiency)
+      document.getElementById('receiptFileInput').addEventListener('change', (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 600;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            modalReceiptData = canvas.toDataURL('image/jpeg', 0.72);
+            updateReceiptPreviewUI();
+            if (!document.getElementById('expDescription').value.trim()) {
+              const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+              document.getElementById('expDescription').value = cleanName;
+            }
+            showToast('Receipt attached', 'info');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('removeReceiptBtn').addEventListener('click', () => {
+        modalReceiptData = null;
+        document.getElementById('receiptFileInput').value = '';
+        updateReceiptPreviewUI();
+      });
+
+      // Settle Up Modal
+      function openSettleModal(prefillFrom = null, prefillTo = null, prefillAmt = null) {
+        const fromSel = document.getElementById('settleFrom');
+        const toSel = document.getElementById('settleTo');
+        const opts = state.travelers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+        fromSel.innerHTML = opts;
+        toSel.innerHTML = opts;
+        if (prefillFrom) fromSel.value = prefillFrom;
+        if (prefillTo) toSel.value = prefillTo;
+        else if (state.travelers.length > 1) toSel.value = state.travelers[1].id;
+        document.getElementById('settleAmount').value = prefillAmt || '';
+        document.getElementById('settleDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('settleNote').value = '';
+        document.getElementById('settleModal').classList.remove('hidden');
+      }
+
+      document.getElementById('settleForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const fromId = document.getElementById('settleFrom').value;
+        const toId = document.getElementById('settleTo').value;
+        const amount = round2(document.getElementById('settleAmount').value);
+        const date = document.getElementById('settleDate').value;
+        const method = document.getElementById('settleMethod').value;
+        const note = document.getElementById('settleNote').value.trim();
+
+        if (fromId === toId) {
+          showToast('Payer and recipient must be different', 'error');
+          return;
+        }
+        if (amount <= 0) {
+          showToast('Enter a valid amount', 'error');
+          return;
+        }
+        state.settlements.unshift({ id: 's_' + Date.now(), fromId, toId, amount, date, method, note });
+        logActivity('Settled', `${getTravelerName(fromId)} paid ${fmt(amount)} to ${getTravelerName(toId)} via ${method}`);
+        persistState();
+        document.getElementById('settleModal').classList.add('hidden');
+        showToast('Repayment recorded');
+        renderAll();
+      });
+
+      // Pool Deposit Modal
+      function openPoolModal() {
+        const sel = document.getElementById('poolTraveler');
+        sel.innerHTML = state.travelers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+        document.getElementById('poolAmount').value = '';
+        document.getElementById('poolDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('poolNote').value = '';
+        document.getElementById('poolModal').classList.remove('hidden');
+      }
+
+      document.getElementById('poolForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const travelerId = document.getElementById('poolTraveler').value;
+        const amount = round2(document.getElementById('poolAmount').value);
+        const date = document.getElementById('poolDate').value;
+        const note = document.getElementById('poolNote').value.trim();
+        if (amount <= 0) return;
+        state.poolDeposits.push({ id: 'p_' + Date.now(), travelerId, amount, date, note });
+        logActivity('Pool Deposit', `${getTravelerName(travelerId)} added ${fmt(amount)} to kitty`);
+        persistState();
+        document.getElementById('poolModal').classList.add('hidden');
+        showToast('Pool deposit added');
+        renderAll();
+      });
+
+      // Share & Export Modal
+      function buildSettlementSummaryText() {
+        const a = computeAnalytics();
+        let lines = [];
+        lines.push(`*${state.tripName}* — Expense Summary`);
+        lines.push(`Total Spend: ${fmt(a.totalSpend)} (${state.expenses.length} expenses)`);
+        if (a.poolTotalDeposited > 0) {
+          lines.push(`Shared Pool: ${fmt(a.poolTotalDeposited)} deposited, ${fmt(a.poolRemaining)} remaining`);
+        }
+        lines.push('');
+        lines.push('*Traveler Balances:*');
+        a.travelerStats.forEach(st => {
+          const status = st.netBalance > 0.01
+            ? `Owed ${fmt(st.netBalance)}`
+            : st.netBalance < -0.01
+              ? `Owes ${fmt(-st.netBalance)}`
+              : 'Settled';
+          lines.push(`• ${st.name}: Paid ${fmt(st.totalPaid)} | Share ${fmt(st.totalShare)} → ${status}`);
+        });
+        lines.push('');
+        lines.push('*Who Pays Whom:*');
+        if (a.transfers.length === 0) {
+          lines.push('All settled up!');
+        } else {
+          a.transfers.forEach(tr => {
+            lines.push(`• ${tr.fromName} ${tr.fromId === 'POOL' ? 'returns to' : 'pays'} ${tr.toName}: ${fmt(tr.amount)}`);
+          });
+        }
+        return lines.join('\n');
+      }
+
+      function updateCloudRoomLinkUI() {
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        document.getElementById('cloudRoomIdInput').value = cloudRoomId;
+        document.getElementById('cloudRoomLinkInput').value = `${baseUrl}?room=${encodeURIComponent(cloudRoomId)}`;
+      }
+
+      function openShareModal() {
+        document.getElementById('settlementSummaryPreview').textContent = buildSettlementSummaryText();
+        updateCloudRoomLinkUI();
+        try {
+          const compact = JSON.stringify(state);
+          const encoded = btoa(unescape(encodeURIComponent(compact)));
+          const baseUrl = window.location.href.split('#')[0];
+          document.getElementById('shareLinkInput').value = `${baseUrl}#trip=${encoded}`;
+        } catch (e) {
+          document.getElementById('shareLinkInput').value = 'Trip data too large for URL hash — use Export JSON.';
+        }
+        document.getElementById('shareModal').classList.remove('hidden');
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Copy failed — please copy manually', 'error');
+        }
+        ta.remove();
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Event Listeners
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('manageTravelersQuickBtn').addEventListener('click', () => switchTab('settings'));
+      document.getElementById('seeAllExpensesBtn').addEventListener('click', () => switchTab('expenses'));
+      document.getElementById('editBudgetsShortcutBtn').addEventListener('click', () => switchTab('settings'));
+      document.getElementById('mobileFabAddBtn').addEventListener('click', () => openExpenseModal());
+      document.getElementById('closeExpenseModalBtn').addEventListener('click', () => document.getElementById('expenseModal').classList.add('hidden'));
+      document.getElementById('cancelExpenseModalBtn').addEventListener('click', () => document.getElementById('expenseModal').classList.add('hidden'));
+
+      document.getElementById('openSettleFromDashBtn').addEventListener('click', () => openSettleModal());
+      document.getElementById('addSettlementBtn').addEventListener('click', () => openSettleModal());
+      document.getElementById('closeSettleModalBtn').addEventListener('click', () => document.getElementById('settleModal').classList.add('hidden'));
+      document.getElementById('cancelSettleModalBtn').addEventListener('click', () => document.getElementById('settleModal').classList.add('hidden'));
+
+      document.getElementById('addPoolDepositBtn').addEventListener('click', openPoolModal);
+      document.getElementById('closePoolModalBtn').addEventListener('click', () => document.getElementById('poolModal').classList.add('hidden'));
+      document.getElementById('cancelPoolModalBtn').addEventListener('click', () => document.getElementById('poolModal').classList.add('hidden'));
+
+      document.getElementById('shareSyncBtn').addEventListener('click', openShareModal);
+      document.getElementById('closeShareModalBtn').addEventListener('click', () => document.getElementById('shareModal').classList.add('hidden'));
+      document.getElementById('closeReceiptModalBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.add('hidden'));
+
+      document.getElementById('copySummaryDashBtn').addEventListener('click', () => {
+        copyTextToClipboard(buildSettlementSummaryText(), 'Settlement summary copied for WhatsApp!');
+      });
+      document.getElementById('copySettlementSummaryBtn').addEventListener('click', () => {
+        copyTextToClipboard(buildSettlementSummaryText(), 'Settlement summary copied!');
+      });
+      document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+        copyTextToClipboard(document.getElementById('shareLinkInput').value, 'Snapshot link copied!');
+      });
+      document.getElementById('copyCloudRoomLinkBtn').addEventListener('click', () => {
+        copyTextToClipboard(document.getElementById('cloudRoomLinkInput').value, 'Cloud Room link copied!');
+      });
+      document.getElementById('joinSyncRoomBtn').addEventListener('click', async () => {
+        const clean = (document.getElementById('cloudRoomIdInput').value || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+        if (!clean) {
+          showToast('Enter a valid Room ID (letters, numbers, - or _)', 'error');
+          return;
+        }
+        cloudRoomId = clean;
+        lastCloudUpdatedAt = null;
+        try { localStorage.setItem(ROOM_STORAGE_KEY, cloudRoomId); } catch (e) {}
+        updateCloudRoomLinkUI();
+        const ok = await pullFromCloud(false);
+        if (!ok) {
+          showToast('Room saved locally (connect Vercel Postgres when hosted)', 'info');
+        }
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const header = ['Date', 'Category', 'Description', 'Original Amount', 'Currency', 'FX Rate', `Base Amount (${state.baseCurrency})`, 'Paid By', 'Split Mode', 'Participants'];
+        const rows = state.expenses.map(e => {
+          const paidBy = e.paidByPool ? 'Shared Pool' : e.payers.map(p => `${getTravelerName(p.travelerId)}: ${p.amount}`).join('; ');
+          const parts = e.splits.map(s => `${getTravelerName(s.travelerId)}: ${s.amount}`).join('; ');
+          return [e.date, e.category, `"${(e.description || '').replace(/"/g, '""')}"`, e.amount, e.currency, e.fxRate, e.baseAmount, `"${paidBy}"`, e.splitMode, `"${parts}"`].join(',');
+        });
+        downloadFile(`${(state.tripName || 'trip').replace(/\s+/g, '_')}_expenses.csv`, [header.join(','), ...rows].join('\n'), 'text/csv');
+        showToast('CSV exported');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        downloadFile(`${(state.tripName || 'trip').replace(/\s+/g, '_')}_backup.json`, JSON.stringify(state, null, 2), 'application/json');
+        showToast('JSON backup exported');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || !Array.isArray(parsed.travelers) || !Array.isArray(parsed.expenses)) {
+              throw new Error('Invalid format');
+            }
+            state = parsed;
+            persistState();
+            renderAll();
+            document.getElementById('shareModal').classList.add('hidden');
+            showToast('Trip imported successfully');
+          } catch (err) {
+            showToast('Invalid JSON backup file', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Modal dynamic inputs
+      document.getElementById('expAmount').addEventListener('input', updateFxConversionUI);
+      document.getElementById('expCurrency').addEventListener('change', () => {
+        const cur = document.getElementById('expCurrency').value;
+        document.getElementById('expFxRate').value = autoComputeFxRate(cur, state.baseCurrency);
+        updateFxConversionUI();
+      });
+      document.getElementById('expFxRate').addEventListener('input', updateFxConversionUI);
+
+      document.querySelectorAll('.payer-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setPayerMode(btn.dataset.payerMode));
+      });
+      document.querySelectorAll('.split-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setSplitMode(btn.dataset.splitMode));
+      });
+
+      document.getElementById('selectAllParticipantsBtn').addEventListener('click', () => {
+        modalSelectedParticipants = new Set(state.travelers.map(t => t.id));
+        renderEqualChips();
+        updateSplitReadouts();
+      });
+      document.getElementById('clearParticipantsBtn').addEventListener('click', () => {
+        modalSelectedParticipants.clear();
+        renderEqualChips();
+        updateSplitReadouts();
+      });
+
+      document.getElementById('deleteExpenseInModalBtn').addEventListener('click', () => {
+        const id = document.getElementById('expId').value;
+        if (!id) return;
+        state.expenses = state.expenses.filter(e => e.id !== id);
+        persistState();
+        document.getElementById('expenseModal').classList.add('hidden');
+        showToast('Expense deleted');
+        renderAll();
+      });
+
+      // Delegated clicks inside Expense Modal
+      document.getElementById('expenseModal').addEventListener('click', (ev) => {
+        const chip = ev.target.closest('[data-toggle-participant]');
+        if (chip) {
+          const tid = chip.dataset.toggleParticipant;
+          if (modalSelectedParticipants.has(tid)) modalSelectedParticipants.delete(tid);
+          else modalSelectedParticipants.add(tid);
+          renderEqualChips();
+          updateSplitReadouts();
+        }
+      });
+
+      document.getElementById('expenseModal').addEventListener('input', (ev) => {
+        if (ev.target.matches('[data-multi-payer]')) updateMultiPayerValidation();
+        if (ev.target.matches('[data-custom-split]')) updateSplitReadouts();
+      });
+
+      // Delegated clicks in Main Content
+      document.querySelector('main').addEventListener('click', (ev) => {
+        const quickSettle = ev.target.closest('[data-quick-settle]');
+        if (quickSettle) {
+          const [fromId, toId, amt] = quickSettle.dataset.quickSettle.split('|');
+          openSettleModal(fromId, toId, amt);
+          return;
+        }
+        const editExp = ev.target.closest('[data-edit-expense]');
+        if (editExp) {
+          openExpenseModal(editExp.dataset.editExpense);
+          return;
+        }
+        const delExp = ev.target.closest('[data-delete-expense]');
+        if (delExp) {
+          if (!isCurrentUserAdmin()) { showToast('Only the trip admin can delete expenses', 'error'); return; }
+          const target = state.expenses.find(e => e.id === delExp.dataset.deleteExpense);
+          state.expenses = state.expenses.filter(e => e.id !== delExp.dataset.deleteExpense);
+          if (target) logActivity('Deleted Expense', target.description);
+          persistState();
+          showToast('Expense deleted');
+          renderAll();
+          return;
+        }
+        const viewRec = ev.target.closest('[data-view-receipt]');
+        if (viewRec) {
+          const exp = state.expenses.find(e => e.id === viewRec.dataset.viewReceipt);
+          if (exp && exp.receiptData) {
+            document.getElementById('receiptModalTitle').textContent = exp.description;
+            document.getElementById('receiptModalImg').src = exp.receiptData;
+            document.getElementById('receiptModal').classList.remove('hidden');
+          }
+          return;
+        }
+        const delPool = ev.target.closest('[data-delete-pool]');
+        if (delPool) {
+          if (!isCurrentUserAdmin()) { showToast('Only the trip admin can delete pool deposits', 'error'); return; }
+          state.poolDeposits = state.poolDeposits.filter(p => p.id !== delPool.dataset.deletePool);
+          persistState();
+          showToast('Pool deposit removed');
+          renderAll();
+          return;
+        }
+        const delSettle = ev.target.closest('[data-delete-settlement]');
+        if (delSettle) {
+          if (!isCurrentUserAdmin()) { showToast('Only the trip admin can delete repayments', 'error'); return; }
+          state.settlements = state.settlements.filter(s => s.id !== delSettle.dataset.deleteSettlement);
+          persistState();
+          showToast('Repayment removed');
+          renderAll();
+          return;
+        }
+        const inviteTrav = ev.target.closest('[data-invite-traveler]');
+        if (inviteTrav) {
+          const t = state.travelers.find(x => x.id === inviteTrav.dataset.inviteTraveler);
+          if (t && t.phone) {
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            const link = `${baseUrl}?room=${encodeURIComponent(cloudRoomId)}&phone=${encodeURIComponent(normalizePhone(t.phone))}`;
+            copyTextToClipboard(`Hi ${t.name}, join our trip "${state.tripName}" on TripSplit: ${link}`, `Invite copied for ${t.name}`);
+          }
+          return;
+        }
+        const remTrav = ev.target.closest('[data-remove-traveler]');
+        if (remTrav) {
+          if (!isCurrentUserAdmin()) { showToast('Only the trip admin can remove travelers', 'error'); return; }
+          const tid = remTrav.dataset.removeTraveler;
+          if (state.travelers.length <= 2) {
+            showToast('A group trip needs at least 2 travelers', 'error');
+            return;
+          }
+          const usedInExp = state.expenses.some(e => e.payers.some(p => p.travelerId === tid) || e.splits.some(s => s.travelerId === tid));
+          if (usedInExp) {
+            showToast('Cannot remove a traveler who appears in logged expenses', 'error');
+            return;
+          }
+          state.travelers = state.travelers.filter(t => t.id !== tid);
+          state.poolDeposits = state.poolDeposits.filter(p => p.travelerId !== tid);
+          state.settlements = state.settlements.filter(s => s.fromId !== tid && s.toId !== tid);
+          persistState();
+          showToast('Traveler removed');
+          renderAll();
+        }
+      });
+
+      // Rename traveler & update UPI ID inline
+      document.getElementById('travelerRosterList').addEventListener('change', (ev) => {
+        if (ev.target.matches('[data-rename-traveler]')) {
+          const tid = ev.target.dataset.renameTraveler;
+          const newName = ev.target.value.trim();
+          const t = state.travelers.find(x => x.id === tid);
+          if (t && newName) {
+            const oldName = t.name;
+            t.name = newName;
+            logActivity('Renamed Traveler', `${oldName} → ${newName}`);
+            persistState();
+            renderAll();
+            showToast('Traveler renamed');
+          }
+        } else if (ev.target.matches('[data-phone-traveler]')) {
+          const tid = ev.target.dataset.phoneTraveler;
+          const t = state.travelers.find(x => x.id === tid);
+          if (t) {
+            t.phone = normalizePhone(ev.target.value);
+            persistState();
+            renderAll();
+            showToast('Mobile number updated');
+          }
+        } else if (ev.target.matches('[data-upi-traveler]')) {
+          const tid = ev.target.dataset.upiTraveler;
+          const t = state.travelers.find(x => x.id === tid);
+          if (t) {
+            t.upiId = ev.target.value.trim();
+            persistState();
+            renderAll();
+            showToast('UPI ID updated');
+          }
+        }
+      });
+
+      function createNewTripFlow() {
+        document.getElementById('newTripNameInput').value = '';
+        document.getElementById('newTripAdminName').value = activeActorName || '';
+        document.getElementById('newTripAdminPhone').value = activeActorPhone || '';
+        document.getElementById('createTripModal').classList.remove('hidden');
+      }
+
+      document.getElementById('closeCreateTripModalBtn').addEventListener('click', () => {
+        document.getElementById('createTripModal').classList.add('hidden');
+        renderHeader(computeAnalytics());
+      });
+      document.getElementById('cancelCreateTripBtn').addEventListener('click', () => {
+        document.getElementById('createTripModal').classList.add('hidden');
+        renderHeader(computeAnalytics());
+      });
+      document.getElementById('createTripForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const tripName = document.getElementById('newTripNameInput').value.trim();
+        const adminName = document.getElementById('newTripAdminName').value.trim();
+        const adminPhone = normalizePhone(document.getElementById('newTripAdminPhone').value);
+        const currency = document.getElementById('newTripCurrency').value;
+        if (!tripName || !adminName || adminPhone.length < 7) {
+          showToast('Enter trip name, your name, and valid mobile number', 'error');
+          return;
+        }
+        const slug = tripName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24).replace(/^-|-$/g, '') || 'trip';
+        const newKey = `${slug}-${Date.now().toString(36).slice(-4)}`;
+        tripsStore[newKey] = {
+          tripName,
+          adminPhone,
+          sharedPoolEnabled: document.getElementById('newTripSharedPool') ? document.getElementById('newTripSharedPool').checked : true,
+          baseCurrency: currency,
+          overallBudget: 0,
+          startDate: new Date().toISOString().slice(0, 10),
+          endDate: '',
+          categoryBudgets: {},
+          travelers: [{ id: 't1', name: adminName, phone: adminPhone, upiId: '' }],
+          poolDeposits: [],
+          expenses: [],
+          settlements: [],
+          activityLog: [{ id: 'a_init', timestamp: new Date().toISOString(), actor: adminName, action: 'Created Trip', detail: `${tripName} (Admin: ${adminPhone})` }]
+        };
+        activeTripKey = newKey;
+        cloudRoomId = newKey;
+        lastCloudUpdatedAt = null;
+        state = tripsStore[newKey];
+        syncActorFromPhone(adminPhone);
+        persistState();
+        document.getElementById('createTripModal').classList.add('hidden');
+        renderAll();
+        switchTab('settings');
+        showToast(`Created "${tripName}" as Admin — onboard travelers below`);
+      });
+
+      // Trip Switcher & New Trip
+      document.getElementById('tripSwitcherSelect').addEventListener('change', (ev) => {
+        const nextId = ev.target.value;
+        if (nextId === '__NEW_TRIP__') {
+          createNewTripFlow();
+          return;
+        }
+        if (tripsStore[nextId]) {
+          activeTripKey = nextId;
+          cloudRoomId = nextId;
+          lastCloudUpdatedAt = null;
+          state = tripsStore[activeTripKey];
+          persistState();
+          renderAll();
+          if (canUseVercelApi()) pullFromCloud(true);
+          showToast(`Switched to ${state.tripName}`);
+        }
+      });
+
+      document.getElementById('activeUserSelect').addEventListener('change', (ev) => {
+        activeActorName = ev.target.value;
+        const found = state.travelers.find(t => t.name === activeActorName);
+        if (found && found.phone) {
+          syncActorFromPhone(found.phone);
+        } else {
+          activeActorPhone = '';
+          try { localStorage.setItem(ACTIVE_USER_KEY, activeActorName); } catch (e) {}
+        }
+        renderAll();
+        showToast(`Signed in as ${activeActorName} (${isCurrentUserAdmin() ? 'Admin' : 'Member'})`, 'info');
+      });
+
+      // Onboard traveler by mobile number
+      document.getElementById('addTravelerForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const nameInp = document.getElementById('newTravelerName');
+        const phoneInp = document.getElementById('newTravelerPhone');
+        const name = nameInp.value.trim();
+        const phone = normalizePhone(phoneInp.value);
+        if (!name || phone.length < 7) {
+          showToast('Enter a valid name and mobile number', 'error');
+          return;
+        }
+        if (state.travelers.some(t => normalizePhone(t.phone) === phone)) {
+          showToast('This mobile number is already onboarded', 'error');
+          return;
+        }
+        state.travelers.push({ id: 't_' + Date.now(), name, phone, upiId: '' });
+        logActivity('Onboarded Traveler', `${name} (${phone})`);
+        nameInp.value = '';
+        phoneInp.value = '';
+        persistState();
+        renderAll();
+        showToast(`${name} onboarded`);
+      });
+
+      // Verify / Switch identity by mobile number
+      document.getElementById('myPhoneLoginBtn').addEventListener('click', () => {
+        const phone = normalizePhone(document.getElementById('myPhoneLoginInput').value);
+        const match = state.travelers.find(t => normalizePhone(t.phone) === phone);
+        if (!match) {
+          showToast('Mobile number not found in this trip roster', 'error');
+          return;
+        }
+        syncActorFromPhone(phone);
+        renderAll();
+        showToast(`Signed in as ${match.name} (${isCurrentUserAdmin() ? 'Admin' : 'Member'})`);
+      });
+
+      // Admin-only Shared Pool Toggle
+      document.getElementById('settingSharedPoolEnabled').addEventListener('change', (ev) => {
+        if (!isCurrentUserAdmin()) {
+          ev.target.checked = isSharedPoolEnabled();
+          showToast('Only the trip admin can change Shared Pool settings', 'error');
+          return;
+        }
+        state.sharedPoolEnabled = Boolean(ev.target.checked);
+        logActivity('Shared Pool', state.sharedPoolEnabled ? 'Enabled Shared Pool (Kitty)' : 'Disabled Shared Pool (Kitty)');
+        persistState();
+        renderAll();
+        showToast(state.sharedPoolEnabled ? 'Shared Pool enabled' : 'Shared Pool disabled');
+      });
+
+      // Save Trip Settings
+      document.getElementById('saveTripSettingsBtn').addEventListener('click', () => {
+        state.tripName = document.getElementById('settingTripName').value.trim() || 'Group Trip';
+        state.baseCurrency = document.getElementById('settingBaseCurrency').value;
+        state.overallBudget = Number(document.getElementById('settingOverallBudget').value) || 0;
+        state.startDate = document.getElementById('settingStartDate').value;
+        state.endDate = document.getElementById('settingEndDate').value;
+        if (isCurrentUserAdmin()) {
+          state.sharedPoolEnabled = Boolean(document.getElementById('settingSharedPoolEnabled').checked);
+        }
+        persistState();
+        renderAll();
+        showToast('Trip settings saved');
+      });
+
+      // Save Category Budgets
+      document.getElementById('saveCategoryBudgetsBtn').addEventListener('click', () => {
+        if (!state.categoryBudgets) state.categoryBudgets = {};
+        document.querySelectorAll('[data-cat-budget]').forEach(inp => {
+          state.categoryBudgets[inp.dataset.catBudget] = Number(inp.value) || 0;
+        });
+        persistState();
+        renderAll();
+        showToast('Category budget targets saved');
+      });
+
+      // Reset Trip (Clear All Data) & Sample Trip
+      document.getElementById('resetBlankTripBtn').addEventListener('click', () => {
+        document.getElementById('resetConfirmModal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        document.getElementById('resetConfirmModal').classList.add('hidden');
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        try { if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+        state = {
+          tripName: 'New Group Trip',
+          adminPhone: state.adminPhone || activeActorPhone || '',
+          sharedPoolEnabled: isSharedPoolEnabled(),
+          baseCurrency: state.baseCurrency || 'INR',
+          overallBudget: 0,
+          startDate: new Date().toISOString().slice(0, 10),
+          endDate: '',
+          categoryBudgets: {},
+          travelers: [{ id: 't1', name: 'Traveler 1' }, { id: 't2', name: 'Traveler 2' }],
+          poolDeposits: [],
+          expenses: [],
+          settlements: []
+        };
+        persistState();
+        document.getElementById('resetConfirmModal').classList.add('hidden');
+        renderAll();
+        switchTab('dashboard');
+        showToast('All trip data cleared', 'info');
+      });
+
+      document.getElementById('loadDemoTripBtn').addEventListener('click', () => {
+        state = getDefaultDemoState();
+        persistState();
+        renderAll();
+        showToast('Sample trip loaded', 'info');
+      });
+
+      // Search & Filter listeners
+      ['searchInput', 'filterCategory', 'filterPayer', 'filterParticipant', 'filterDate'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderExpensesTab);
+        document.getElementById(id).addEventListener('change', renderExpensesTab);
+      });
+      document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterCategory').value = '';
+        document.getElementById('filterPayer').value = '';
+        document.getElementById('filterParticipant').value = '';
+        document.getElementById('filterDate').value = '';
+        renderExpensesTab();
+      });
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      // Theme Toggle (Light / Dark)
+      const THEME_KEY = 'tripsplit_theme_v1';
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', dark ? '#09090B' : '#F6F7F9');
+        const icon = document.getElementById('themeToggleIcon');
+        if (icon) icon.setAttribute('data-lucide', dark ? 'sun' : 'moon');
+        if (window.lucide) window.lucide.createIcons();
+        if (typeof renderCharts === 'function' && state) renderCharts(computeAnalytics());
+      }
+      (function initTheme() {
+        let isDark = false;
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          isDark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        } catch (e) {}
+        applyTheme(isDark);
+      })();
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        try { localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light'); } catch (e) {}
+        applyTheme(nextDark);
+      });
+      document.getElementById('personalPosAction').addEventListener('click', (ev) => {
+        const jump = ev.target.closest('[data-tab-jump]');
+        if (jump) switchTab(jump.dataset.tabJump);
+      });
+
+      // Initialize
+      renderAll();
+      if (canUseVercelApi()) {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+        flushPendingSyncQueue();
+        pullFromCloud(true);
+        setInterval(() => pullFromCloud(true), 8000);
+        window.addEventListener('online', flushPendingSyncQueue);
+      }
+    })();
+  </script>
+</body>
+</html>
