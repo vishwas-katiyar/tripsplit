@@ -1,0 +1,17 @@
+{
+  "name": "tripsplit-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile-first Group Trip Expense Tracker & Splitter for Vercel + Vercel Postgres",
+  "engines": {
+    "node": ">=18.x"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "@vercel/postgres": "^0.10.0"
+  }
+}
