@@ -9,9 +9,13 @@
   },
   "scripts": {
     "dev": "vercel dev",
+    "dev:local": "node dev/server.mjs",
     "start": "vercel dev"
   },
   "dependencies": {
     "@vercel/postgres": "^0.10.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
   }
 }

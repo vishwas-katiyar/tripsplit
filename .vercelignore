@@ -1,0 +1,8 @@
+# Local-only files: not needed (and not wanted) in a deployment
+dev
+.claude
+.impeccable
+.interface-design
+README.md
+.env
+.env.local

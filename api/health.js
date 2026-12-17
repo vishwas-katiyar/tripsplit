@@ -1,26 +1,21 @@
-import { sql } from '@vercel/postgres';
-
-if (!process.env.POSTGRES_URL && process.env.DATABASE_URL) {
-  process.env.POSTGRES_URL = process.env.DATABASE_URL;
-}
+import { ensureSchema, dbConfigured } from './_lib/db.js';
 
 export default async function handler(req, res) {
-  if (!process.env.POSTGRES_URL) {
+  if (!dbConfigured()) {
     return res.status(500).json({
       ok: false,
       error: 'Missing POSTGRES_URL (or DATABASE_URL). Link a Postgres database in Vercel Storage.'
     });
   }
   try {
-    await sql`
-      CREATE TABLE IF NOT EXISTS trips (
-        trip_id VARCHAR(64) PRIMARY KEY,
-        data JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-    `;
+    await ensureSchema();
     return res.status(200).json({ ok: true, database: 'connected' });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message });
+    const direct = /direct connection|pooled connection/i.test(String(err.message));
+    return res.status(500).json({
+      ok: false,
+      error: err.message,
+      ...(direct ? { hint: 'Use the pooled connection string (the host contains "-pooler") for POSTGRES_URL. See the README, step 3 of Deploy.' } : {})
+    });
   }
 }
